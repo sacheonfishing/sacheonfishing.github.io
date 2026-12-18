@@ -2,7 +2,7 @@ name: 출조 현황 자동 갱신
 
 on:
   schedule:
-    - cron: "23 * * * *"   # 매시 23분 (GitHub 사정으로 몇 분~수십 분 늦을 수 있음)
+    - cron: "23 20,23,2,5,8,11 * * *"   # 한국시간 05·08·11·14·17·20시 23분 (3시간마다, 밤엔 쉼)
   workflow_dispatch:        # Actions 화면에서 'Run workflow' 버튼으로 바로 실행
 
 permissions:

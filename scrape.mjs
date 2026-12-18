@@ -79,7 +79,7 @@ async function scrapeDay(ds) {
     got += list.length;
     for (const x of list) { const r = toRow(x); if (r) seen.set(r.id, r); }
     if (got >= total) break;
-    await sleep(400);
+    await sleep(1500);   // 선상24 서버에 부담 안 주게 쉬어가며 받기
   }
   const rows = [...seen.values()].sort((a, b) => a.dep.localeCompare(b.dep) || a.name.localeCompare(b.name, "ko"));
   return { rows, total: rows.length };
@@ -106,6 +106,7 @@ for (let i = 0; i < DAYS; i++) {
     const { rows, total } = await scrapeDay(ds);
     days[ds] = rows; totals[ds] = total; ok++;
     console.log(`  ${ds}: ${rows.length}건`);
+    await sleep(3000);
   } catch (e) {
     console.log(`  ${ds} 실패: ${e.message}`);
     if (old[ds]) days[ds] = old[ds];   // 실패하면 이전 자료 유지
