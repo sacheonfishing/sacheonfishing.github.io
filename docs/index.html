@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>사천·삼천포 출조 현황판</title>
+<meta name="description" content="사천·삼천포 선상낚시 출조를 날짜와 어종별로 모아 보는 현황판. 배 이름, 항구, 정원, 출항 시간, 남은 자리.">
+<meta name="claude:search" content="사천·삼천포 선상낚시 출조를 날짜 탭과 어종 칩으로 골라 보는 모바일 현황판. 배 이름, 항구, 정원, 출항·입항 시간, 가격, 출조 인원을 목록으로 보여주고 검색과 자리 있는 배만 보기 스위치가 있다. 토스 앱 같은 깔끔한 목록형 화면.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f2f4f6,#101013);
+  --card:light-dark(#ffffff,#1c1c21);
+  --ink:light-dark(#191f28,#f2f4f6);
+  --sub:light-dark(#4e5968,#b0b8c1);
+  --mute:light-dark(#8b95a1,#7e8792);
+  --line:light-dark(#e5e8eb,#2c2c33);
+  --fill:light-dark(#f2f4f6,#2c2c33);
+  --blue:#3182f6;--blue-soft:light-dark(#e8f3ff,#1b2c45);--blue-ink:light-dark(#1b64da,#64a8ff);
+  --red:#f04452;--red-soft:light-dark(#ffeeee,#3d1f23);--red-ink:light-dark(#e42939,#ff8a94);
+  --green-soft:light-dark(#e5f8ee,#173327);--green-ink:light-dark(#029359,#3fd599);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;letter-spacing:-.01em;word-break:keep-all}
+button,input{font:inherit;color:inherit}
+.page{max-width:600px;margin:0 auto;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Top */
+.top{padding:28px 20px 8px;background:var(--card)}
+.top h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
+.top p{margin:6px 0 0;color:var(--sub);font-size:15px}
+
+/* Tab */
+.tabs{position:sticky;top:0;z-index:3;background:var(--card);display:flex;overflow-x:auto;scrollbar-width:none;padding:0 12px;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:none;border:0;padding:14px 10px 12px;min-height:48px;font-size:16px;font-weight:600;color:var(--mute);cursor:pointer;position:relative}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--ink);border-radius:2px}
+.tabs small{display:block;font-size:12px;font-weight:500;margin-top:-2px}
+
+/* 요약 */
+.sum{background:var(--card);padding:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sum div{background:var(--fill);border-radius:16px;padding:14px 14px 12px}
+.sum span{display:block;font-size:13px;color:var(--sub)}
+.sum b{display:block;font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.sum .hl b{color:var(--blue)}
+
+/* 필터 */
+.filters{background:var(--card);padding:16px 0 12px;border-radius:0}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 20px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:0;background:var(--fill);color:var(--sub);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.chips em{font-style:normal;font-weight:500;opacity:.6;margin-left:4px}
+.tools{display:flex;gap:8px;padding:12px 20px 4px;align-items:center}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:12px;padding:0 12px;min-height:44px}
+.search svg{flex:none;color:var(--mute)}
+.search input{flex:1;border:0;background:none;outline:none;font-size:16px;min-height:44px}
+.search input::placeholder{color:var(--mute)}
+.toggle{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:600;color:var(--sub);cursor:pointer;padding:0 4px}
+.toggle input{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .2s}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.toggle input:checked{background:var(--blue)}
+.toggle input:checked::after{transform:translateX(18px)}
+
+/* ListHeader + ListRow */
+section{background:var(--card);margin-top:12px;padding-bottom:8px}
+.lh{display:flex;align-items:baseline;justify-content:space-between;padding:22px 20px 8px}
+.lh h2{margin:0;font-size:20px;font-weight:700}
+.lh span{font-size:14px;color:var(--mute)}
+.row{display:flex;align-items:center;gap:14px;padding:12px 20px;min-height:72px}
+.row + .row{border-top:1px solid var(--line);margin:0 20px;padding:12px 0}
+.ico{flex:none;width:44px;height:44px;border-radius:14px;background:var(--fill);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--sub);text-align:center;line-height:1.15;font-variant-numeric:tabular-nums}
+.ico.on{background:var(--blue-soft);color:var(--blue-ink)}
+.txt{flex:1}
+.txt b{display:block;font-size:17px;font-weight:600;line-height:1.4}
+.txt span{display:block;font-size:14px;color:var(--sub);line-height:1.45}
+.txt .p{color:var(--mute);font-size:13px}
+.badge{flex:none;font-size:13px;font-weight:700;border-radius:8px;padding:5px 9px;white-space:nowrap}
+.b-open{background:var(--blue-soft);color:var(--blue-ink)}
+.b-last{background:var(--red-soft);color:var(--red-ink)}
+.b-full{background:var(--fill);color:var(--mute)}
+.b-off{background:var(--fill);color:var(--mute);text-decoration:line-through}
+.dim{opacity:.55}
+.go{flex:none;display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:0 12px;border-radius:10px;background:var(--blue-soft);color:var(--blue-ink);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
+.go:active{filter:brightness(.95)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.t-full{background:var(--fill);color:var(--mute)}.t-off{background:var(--red-soft);color:var(--red-ink)}.t-open{background:var(--blue-soft);color:var(--blue-ink)}
+.txt .n{display:inline;color:var(--ink);font-weight:600}
+.txt .tag{display:inline-block}
+.empty{background:var(--card);margin-top:12px;padding:56px 20px;text-align:center;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;line-height:1.6;padding:20px}
+
+/* BottomCTA */
+.cta{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.cta a{display:flex;align-items:center;justify-content:center;max-width:560px;margin:0 auto;min-height:56px;border-radius:16px;background:var(--blue);color:#fff;font-size:17px;font-weight:600;text-decoration:none}
+.cta a:active{filter:brightness(.92)}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <h1>사천·삼천포<br>출조 현황판</h1>
+    <p id="stamp">불러오는 중이에요</p>
+  </header>
+
+  <nav class="tabs" id="days" role="tablist" aria-label="날짜"></nav>
+
+  <div class="sum" aria-live="polite">
+    <div><span>출조 배</span><b id="kShips">0</b></div>
+    <div class="hl"><span>출조 인원</span><b id="kPpl">0</b></div>
+    <div><span>마감된 배</span><b id="kFull">0</b></div>
+  </div>
+
+  <div class="filters">
+    <div class="chips" id="chips" aria-label="어종"></div>
+    <div class="tools">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="q" placeholder="배 이름, 항구 검색" aria-label="배 이름, 항구 검색">
+      </label>
+      <label class="toggle"><input type="checkbox" id="open" role="switch">자리 있는 배</label>
+    </div>
+  </div>
+
+  <main id="out"></main>
+
+  <p class="note">선상24에 올라온 일정만 모았어요. 전화로만 예약받는 배는 나오지 않아요. 1시간마다 새로 받아오고, 날씨 때문에 출항이 취소될 수 있으니 실제 출항 여부는 선장님께 꼭 확인해 주세요.</p>
+</div>
+
+<div class="cta"><a href="https://www.sunsang24.com/ship/list/" target="_blank" rel="noopener">선상24에서 예약하기</a></div>
+
+<script>
+{
+const ORDER = ['주꾸미','문어','갑오징어','감성돔','낙지','볼락','무늬오징어','참돔','광어','우럭'];
+const WD = ['일','월','화','수','목','금','토'];
+let DATA = {}, dates = [], day = '', sp = '전체';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const live = r => r.st !== '취소' && r.st !== '점검';
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const t0 = ymd(new Date()), t1 = ymd(new Date(Date.now()+864e5));
+const dlabel = d => { const x = new Date(d+'T12:00:00'); return [d===t0?'오늘':d===t1?'내일':WD[x.getDay()]+'요일', `${x.getMonth()+1}.${x.getDate()}`]; };
+const ppl = r => live(r) ? Math.max(0, r.cap - (r.left||0)) : 0;
+const won = n => n ? (n%10000===0 ? `${n/10000}만원` : n.toLocaleString()+'원') : '';
+
+function draw(){
+  $('days').innerHTML = dates.map(d => { const [a,b] = dlabel(d); return `<button role="tab" data-d="${d}" aria-selected="${d===day}">${a}<small>${b}</small></button>`; }).join('');
+  const rows = DATA[day];
+  const sps = [...new Set(rows.flatMap(r => r.sp))].sort((a,b) => (ORDER.indexOf(a)+1||99) - (ORDER.indexOf(b)+1||99) || a.localeCompare(b,'ko'));
+  if (sp !== '전체' && !sps.includes(sp)) sp = '전체';
+  const cnt = s => rows.filter(r => live(r) && r.sp.includes(s)).length;
+  $('chips').innerHTML = [['전체', rows.filter(live).length], ...sps.map(s => [s, cnt(s)])]
+    .map(([s,n]) => `<button data-s="${esc(s)}" aria-pressed="${s===sp}">${esc(s)}<em>${n}</em></button>`).join('');
+
+  const q = $('q').value.trim(), onlyOpen = $('open').checked;
+  const pick = rows.filter(r => (sp==='전체' || r.sp.includes(sp)) && (!q || (r.name+r.port).includes(q)) && (!onlyOpen || r.left>0));
+  const go = pick.filter(live);
+  $('kShips').textContent = go.length + '척';
+  $('kPpl').textContent = go.reduce((a,r)=>a+ppl(r),0).toLocaleString() + '명';
+  $('kFull').textContent = go.filter(r=>r.st==='마감').length + '척';
+
+  const groups = (sp==='전체' ? sps : [sp]).map(s => [s, pick.filter(r => sp!=='전체' ? r.sp.includes(s) : r.sp[0]===s)]).filter(g => g[1].length);
+  const rank = r => r.left>0 ? 0 : r.st==='마감' ? 1 : 2;
+  $('out').innerHTML = groups.length ? groups.map(([s,list]) => {
+    list.sort((a,b) => rank(a)-rank(b) || a.dep.localeCompare(b.dep) || (b.left||0)-(a.left||0) || a.name.localeCompare(b.name,'ko'));
+    const l = list.filter(live), n = l.reduce((a,r)=>a+ppl(r),0);
+    return `<section><div class="lh"><h2>${esc(s)}</h2><span>${l.length}척 · 출조 ${n.toLocaleString()}명</span></div>${list.map(row).join('')}</section>`;
+  }).join('') : '<div class="empty">조건에 맞는 배가 없어요</div>';
+}
+function row(r){
+  const tag = r.st==='마감' ? '<span class="tag t-full">마감</span>' : r.st==='취소' ? '<span class="tag t-off">출항취소</span>' : r.st==='점검' ? '<span class="tag t-off">점검일</span>' : r.left>0 ? '<span class="tag t-open">예약중</span>' : '';
+  const extra = r.sp.length>1 ? ' · ' + esc(r.sp.join('·')) : '';
+  const meta = [live(r) ? `<span class="n">출조 ${ppl(r)}/${r.cap}명</span>` : `${r.cap}인승`, r.how && esc(r.how), won(r.price)].filter(Boolean).join(' · ');
+  const url = 'https://www.sunsang24.com/ship/list/?' + new URLSearchParams(r.ship ? {ship_no: r.ship, sdate: day} : {});
+  return `<div class="row${live(r)?'':' dim'}"><div class="ico${r.left>0?' on':''}">${esc(r.dep)}</div>
+    <div class="txt"><b>${esc(r.name)}${tag}</b><span>${esc(r.port)} · ${esc(r.dep)}~${esc(r.arr)}${extra}</span><span class="p">${meta}</span></div><a class="go" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(r.name)} 선상24 페이지">배 보기 ›</a></div>`;
+}
+
+$('days').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; day = b.dataset.d; try{sessionStorage.setItem('sc-day',day)}catch(x){} draw(); b.scrollIntoView({inline:'nearest',block:'nearest'}); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; sp = b.dataset.s; draw(); });
+$('q').addEventListener('input', draw);
+$('open').addEventListener('change', draw);
+
+fetch('data.json?t=' + Date.now()).then(r => r.json()).then(j => {
+  DATA = Object.fromEntries(Object.entries(j.days).filter(([d]) => d >= t0).map(([d,rows]) => [d, rows.map(r => ({...r, st: String(r.st), left: typeof r.st === 'number' ? r.st : 0}))]));
+  dates = Object.keys(DATA).sort();
+  if (!dates.length) { $('stamp').textContent = '아직 자료가 없어요'; return; }
+  day = dates[0];
+  try { const s = sessionStorage.getItem('sc-day'); if (DATA[s]) day = s; } catch(e){}
+  const [d, t] = j.updated.split(' '); const [, m, dd] = d.split('-');
+  $('stamp').textContent = `선상24 기준 · ${+m}월 ${+dd}일 ${t} 업데이트`;
+  draw();
+}).catch(() => { $('stamp').textContent = '자료를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'; });
+}
+</script>
+</body>
+</html>
