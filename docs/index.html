@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>사천·삼천포 출조 현황판</title>
 <meta name="description" content="사천·삼천포 선상낚시 출조를 날짜와 어종별로 모아 보는 현황판. 배 이름, 항구, 정원, 출항 시간, 남은 자리.">
-<meta name="claude:search" content="사천·삼천포 선상낚시 출조를 날짜 탭과 어종 칩으로 골라 보는 모바일 현황판. 배 이름, 항구, 정원, 출항·입항 시간, 가격, 출조 인원을 목록으로 보여주고 검색과 자리 있는 배만 보기 스위치가 있다. 토스 앱 같은 깔끔한 목록형 화면.">
+<meta name="claude:search" content="사천·삼천포 선상낚시 출조를 날짜 탭과 어종 칩으로 골라 보는 흰 바탕 모바일 현황판. 배 이름, 항구, 출항 시간, 가격, 출조 인원 목록과 배 보기 링크가 있고, 어종 통계 화면에서는 출조 인원 기준 어종 비율을 도넛 그래프로 사천·삼천포, 전국, 도별로 보여준다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
-  color-scheme:light dark;
-  --bg:light-dark(#f2f4f6,#101013);
-  --card:light-dark(#ffffff,#1c1c21);
-  --ink:light-dark(#191f28,#f2f4f6);
-  --sub:light-dark(#4e5968,#b0b8c1);
-  --mute:light-dark(#8b95a1,#7e8792);
-  --line:light-dark(#e5e8eb,#2c2c33);
-  --fill:light-dark(#f2f4f6,#2c2c33);
-  --blue:#3182f6;--blue-soft:light-dark(#e8f3ff,#1b2c45);--blue-ink:light-dark(#1b64da,#64a8ff);
-  --red:#f04452;--red-soft:light-dark(#ffeeee,#3d1f23);--red-ink:light-dark(#e42939,#ff8a94);
-  --green-soft:light-dark(#e5f8ee,#173327);--green-ink:light-dark(#029359,#3fd599);
+  color-scheme:light;
+  --bg:#f2f4f6;
+  --card:#ffffff;
+  --ink:#191f28;
+  --sub:#4e5968;
+  --mute:#8b95a1;
+  --line:#e5e8eb;
+  --fill:#f2f4f6;
+  --blue:#3182f6;--blue-soft:#e8f3ff;--blue-ink:#1b64da;
+  --red:#f04452;--red-soft:#ffeeee;--red-ink:#e42939;
+  --green-soft:#e5f8ee;--green-ink:#029359;
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
@@ -31,6 +31,11 @@ button,input{font:inherit;color:inherit}
 
 /* Top */
 .top{padding:28px 20px 8px;background:var(--card)}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.views{flex:none;display:flex;gap:4px;background:var(--fill);border-radius:12px;padding:4px;margin-top:2px}
+.views button{border:0;background:none;border-radius:9px;padding:0 12px;min-height:40px;font-size:15px;font-weight:600;color:var(--mute);cursor:pointer;white-space:nowrap}
+.views button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+@media (max-width:380px){.views button{padding:0 9px;font-size:14px}}
 .top h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
 .top p{margin:6px 0 0;color:var(--sub);font-size:15px}
 
@@ -95,6 +100,29 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 .empty{background:var(--card);margin-top:12px;padding:56px 20px;text-align:center;color:var(--mute)}
 .note{color:var(--mute);font-size:13px;line-height:1.6;padding:20px}
 
+/* 어종 통계 */
+.donut-card{background:var(--card);padding:24px 20px 8px}
+.donut-card .when{font-size:15px;font-weight:600;color:var(--sub)}
+.donut-card h2{margin:2px 0 0;font-size:26px;line-height:1.3;font-weight:800;letter-spacing:-.02em}
+.donut-card h2 em{font-style:normal;color:var(--blue)}
+.donut-card .tot{margin:6px 0 0;color:var(--sub);font-size:15px}
+.donut-wrap{position:relative;max-width:340px;margin:20px auto 8px}
+.donut-wrap svg{display:block;width:100%;height:auto}
+.donut-wrap text{font-weight:800;fill:#fff;font-size:15px}
+.center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.center b{font-size:40px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.center b small{font-size:22px}
+.center span{display:block;margin-top:4px;font-size:18px;font-weight:700}
+.legend{background:var(--card);padding:4px 20px 12px}
+.lg{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.lg:first-child{border-top:0}
+.lg i{width:14px;height:14px;border-radius:4px}
+.lg b{font-size:16px;font-weight:600}
+.lg span{font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums;text-align:right}
+.lg .bar{grid-column:2/4;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.lg .bar div{height:100%;border-radius:3px}
+.regions{background:var(--card);padding:14px 0;border-bottom:1px solid var(--line)}
+
 /* BottomCTA */
 .cta{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
 .cta a{display:flex;align-items:center;justify-content:center;max-width:560px;margin:0 auto;min-height:56px;border-radius:16px;background:var(--blue);color:#fff;font-size:17px;font-weight:600;text-decoration:none}
@@ -104,12 +132,19 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 <body>
 <div class="page">
   <header class="top">
-    <h1>사천·삼천포<br>출조 현황판</h1>
+    <div class="head">
+      <h1>사천·삼천포<br>출조 현황판</h1>
+      <div class="views" id="views" role="group" aria-label="보기">
+        <button data-v="list" aria-pressed="true">출조 현황</button>
+        <button data-v="stats" aria-pressed="false">어종 통계</button>
+      </div>
+    </div>
     <p id="stamp">불러오는 중이에요</p>
   </header>
 
   <nav class="tabs" id="days" role="tablist" aria-label="날짜"></nav>
 
+  <div id="vList">
   <div class="sum" aria-live="polite">
     <div><span>출조 배</span><b id="kShips">0</b></div>
     <div class="hl"><span>출조 인원</span><b id="kPpl">0</b></div>
@@ -128,6 +163,19 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
   </div>
 
   <main id="out"></main>
+  </div>
+
+  <div id="vStats" hidden>
+    <div class="regions"><div class="chips" id="regions" aria-label="지역"></div></div>
+    <div class="donut-card">
+      <div class="when" id="sWhen"></div>
+      <h2 id="sTitle"></h2>
+      <p class="tot" id="sTot"></p>
+      <div class="donut-wrap"><svg id="donut" viewBox="0 0 320 320" role="img"></svg><div class="center" id="sCenter"></div></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <p class="note" id="sNote">출조 인원은 정원에서 남은 자리를 뺀 예약 인원이에요. 여러 어종을 잡는 배는 첫 번째 어종으로 셌어요. 사천·삼천포는 위 현황판과 같은 자료예요. 전국·지역별은 있는 날짜만 보여줘요.</p>
+  </div>
 
   <p class="note">선상24에 올라온 일정만 모았어요. 전화로만 예약받는 배는 나오지 않아요. 하루 여섯 번(새벽 5시~저녁 8시, 3시간마다) 새로 받아오고, 날씨 때문에 출항이 취소될 수 있으니 실제 출항 여부는 선장님께 꼭 확인해 주세요.</p>
 </div>
@@ -138,7 +186,8 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 {
 const ORDER = ['주꾸미','문어','갑오징어','감성돔','낙지','볼락','무늬오징어','참돔','광어','우럭'];
 const WD = ['일','월','화','수','목','금','토'];
-let DATA = {}, dates = [], day = '', sp = '전체';
+let DATA = {}, STATS = null, dates = [], day = '', sp = '전체', view = 'list', region = '사천·삼천포';
+const PAL = ['#1b64da','#3182f6','#64a8ff','#90c2ff','#c9e2ff','#d1d6db'];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -174,6 +223,58 @@ function draw(){
     return `<section><div class="lh"><h2>${esc(s)}</h2><span>${l.length}척 · 출조 ${n.toLocaleString()}명</span></div>${list.map(row).join('')}</section>`;
   }).join('') : '<div class="empty">조건에 맞는 배가 없어요</div>';
 }
+function regionData(){
+  if (region === '사천·삼천포') {
+    const m = {};
+    for (const r of DATA[day] || []) { const n = ppl(r); if (n) m[r.sp[0]] = (m[r.sp[0]]||0) + n; }
+    return m;
+  }
+  return STATS?.days?.[day]?.[region] || null;
+}
+function drawStats(){
+  const all = STATS?.days?.[day] || {};
+  const tot = m => Object.values(m||{}).reduce((a,b)=>a+b,0);
+  const regs = ['사천·삼천포', ...(all['전국'] ? ['전국'] : []), ...Object.keys(all).filter(k => k!=='전국').sort((a,b) => tot(all[b]) - tot(all[a]))];
+  if (!regs.includes(region)) region = '사천·삼천포';
+  $('regions').innerHTML = regs.map(r => `<button data-r="${esc(r)}" aria-pressed="${r===region}">${esc(r)}</button>`).join('');
+  const [a, b] = dlabel(day);
+  $('sWhen').textContent = `${b.replace('.', '월 ')}일 ${a}`;
+  $('sTitle').innerHTML = `${esc(region)}<br><em>어종별 출조 비율</em>`;
+  const m = regionData();
+  const list = Object.entries(m || {}).sort((x,y) => y[1]-x[1]);
+  const sum = list.reduce((s,[,n])=>s+n,0);
+  if (!sum) {
+    $('sTot').textContent = m ? '이날은 예약된 인원이 아직 없어요' : '이 날짜의 전국 자료는 아직 없어요';
+    $('donut').innerHTML = '<circle cx="160" cy="160" r="120" fill="none" stroke="#f2f4f6" stroke-width="64"/>';
+    $('sCenter').innerHTML = ''; $('legend').innerHTML = ''; return;
+  }
+  $('sTot').textContent = `출조 인원 ${sum.toLocaleString()}명 · ${list.length}개 어종`;
+  const top = list.slice(0,5), rest = list.slice(5).reduce((s,[,n])=>s+n,0);
+  const seg = rest ? [...top, ['기타', rest]] : top;
+  // 도넛: 12시 방향부터 시계방향
+  const R = 120, W = 64, C = 2*Math.PI*R;
+  let off = 0, svg = '';
+  seg.forEach(([k,n],i) => {
+    const f = n/sum, len = f*C;
+    svg += `<circle cx="160" cy="160" r="${R}" fill="none" stroke="${PAL[i]}" stroke-width="${W}" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 160 160)"><title>${esc(k)} ${Math.round(f*100)}%</title></circle>`;
+    if (f >= .06) {
+      const ang = (off + len/2)/C*2*Math.PI - Math.PI/2;
+      svg += `<text x="${160+R*Math.cos(ang)}" y="${160+R*Math.sin(ang)}" text-anchor="middle" dominant-baseline="central"${i>=3?' style="fill:#191f28"':''}>${Math.round(f*100)}%</text>`;
+    }
+    off += len;
+  });
+  $('donut').innerHTML = svg;
+  $('donut').setAttribute('aria-label', seg.map(([k,n]) => `${k} ${Math.round(n/sum*100)}%`).join(', '));
+  $('sCenter').innerHTML = `<b>${Math.round(list[0][1]/sum*100)}<small>%</small></b><span>${esc(list[0][0])}</span>`;
+  $('legend').innerHTML = list.map(([k,n],i) => { const c = PAL[Math.min(i,5)], p = n/sum*100;
+    return `<div class="lg"><i style="background:${c}"></i><b>${esc(k)}</b><span>${n.toLocaleString()}명 · ${p<1?'1% 미만':Math.round(p)+'%'}</span><div class="bar"><div style="width:${p}%;background:${c}"></div></div></div>`; }).join('');
+}
+function show(){
+  for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v===view);
+  $('vList').hidden = view!=='list'; $('vStats').hidden = view!=='stats';
+  if (view==='stats') { $('days').innerHTML = dates.map(d => { const [a,b] = dlabel(d); return `<button role="tab" data-d="${d}" aria-selected="${d===day}">${a}<small>${b}</small></button>`; }).join(''); drawStats(); }
+  else draw();
+}
 function row(r){
   const tag = r.st==='마감' ? '<span class="tag t-full">마감</span>' : r.st==='취소' ? '<span class="tag t-off">출항취소</span>' : r.st==='점검' ? '<span class="tag t-off">점검일</span>' : r.left>0 ? '<span class="tag t-open">예약중</span>' : '';
   const extra = r.sp.length>1 ? ' · ' + esc(r.sp.join('·')) : '';
@@ -183,9 +284,12 @@ function row(r){
     <div class="txt"><b>${esc(r.name)}${tag}</b><span>${esc(r.port)} · ${esc(r.dep)}~${esc(r.arr)}${extra}</span><span class="p">${meta}</span></div><a class="go" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(r.name)} 선상24 페이지">배 보기 ›</a></div>`;
 }
 
-$('days').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; day = b.dataset.d; try{sessionStorage.setItem('sc-day',day)}catch(x){} draw(); b.scrollIntoView({inline:'nearest',block:'nearest'}); });
+$('days').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; day = b.dataset.d; try{sessionStorage.setItem('sc-day',day)}catch(x){} show(); b.scrollIntoView({inline:'nearest',block:'nearest'}); });
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; sp = b.dataset.s; draw(); });
 $('q').addEventListener('input', draw);
+$('views').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; view = b.dataset.v; try{sessionStorage.setItem('sc-view',view)}catch(x){} show(); });
+$('regions').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; region = b.dataset.r; drawStats(); });
+fetch('stats.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { STATS = j; if (view==='stats' && dates.length) drawStats(); }).catch(() => {});
 $('open').addEventListener('change', draw);
 
 fetch('data.json?t=' + Date.now()).then(r => r.json()).then(j => {
@@ -196,7 +300,8 @@ fetch('data.json?t=' + Date.now()).then(r => r.json()).then(j => {
   try { const s = sessionStorage.getItem('sc-day'); if (DATA[s]) day = s; } catch(e){}
   const [d, t] = j.updated.split(' '); const [, m, dd] = d.split('-');
   $('stamp').textContent = `선상24 기준 · ${+m}월 ${+dd}일 ${t} 업데이트`;
-  draw();
+  try { const v = sessionStorage.getItem('sc-view'); if (v==='stats') view = v; } catch(e){}
+  show();
 }).catch(() => { $('stamp').textContent = '자료를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'; });
 }
 </script>
