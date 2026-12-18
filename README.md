@@ -12,7 +12,7 @@
 ## 처음 설정 (GitHub에서 한 번만)
 
 1. **Settings → Pages**: Source **Deploy from a branch**, Branch **main**, 폴더 **/docs** → Save
-   - 1~2분 뒤 나오는 주소(`https://아이디.github.io/sacheon-fishing/`)가 손님에게 줄 링크
+   - 1~2분 뒤 나오는 주소(지금은 `https://sacheonfishing.github.io/`)가 손님에게 줄 링크
 2. **Settings → Actions → General → Workflow permissions**: **Read and write permissions** → Save
 3. **Actions** 탭 → **출조 현황 자동 갱신** → **Run workflow** 로 첫 실행
 
