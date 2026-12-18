@@ -40,7 +40,14 @@ button,input{font:inherit;color:inherit}
 .top p{margin:6px 0 0;color:var(--sub);font-size:15px}
 
 /* Tab */
-.tabs{position:sticky;top:0;z-index:3;background:var(--card);display:flex;overflow-x:auto;scrollbar-width:none;padding:0 12px;border-bottom:1px solid var(--line)}
+.sc{position:relative}
+.sc.stick{position:sticky;top:0;z-index:3}
+.arr{position:absolute;top:0;bottom:0;z-index:2;width:44px;border:0;padding:0;cursor:pointer;display:flex;align-items:center;color:var(--ink)}
+.arr[hidden]{display:none}
+.arr.l{left:0;justify-content:flex-start;padding-left:6px;background:linear-gradient(to right,var(--card) 55%,transparent)}
+.arr.r{right:0;justify-content:flex-end;padding-right:6px;background:linear-gradient(to left,var(--card) 55%,transparent)}
+.arr span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:18px;font-weight:700;line-height:1}
+.tabs{background:var(--card);display:flex;scroll-behavior:smooth;overflow-x:auto;scrollbar-width:none;padding:0 12px;border-bottom:1px solid var(--line)}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;background:none;border:0;padding:14px 10px 12px;min-height:48px;font-size:16px;font-weight:600;color:var(--mute);cursor:pointer;position:relative}
 .tabs button[aria-selected=true]{color:var(--ink)}
@@ -56,7 +63,7 @@ button,input{font:inherit;color:inherit}
 
 /* 필터 */
 .filters{background:var(--card);padding:16px 0 12px;border-radius:0}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 20px}
+.chips{scroll-behavior:smooth;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 20px}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;border:0;background:var(--fill);color:var(--sub);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;font-weight:600;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--card)}
@@ -283,6 +290,23 @@ function row(r){
   return `<div class="row${live(r)?'':' dim'}"><div class="ico${r.left>0?' on':''}">${esc(r.dep)}</div>
     <div class="txt"><b>${esc(r.name)}${tag}</b><span>${esc(r.port)} · ${esc(r.dep)}~${esc(r.arr)}${extra}</span><span class="p">${meta}</span></div><a class="go" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(r.name)} 선상24 페이지">배 보기 ›</a></div>`;
 }
+
+// 옆으로 넘기는 줄에 좌우 화살표 (폰은 손가락으로 밀어도 됨)
+const rails = [];
+for (const id of ['days','chips','regions']) {
+  const el = $(id), w = document.createElement('div');
+  w.className = 'sc' + (id==='days' ? ' stick' : '');
+  el.before(w); w.append(el);
+  const mk = (cls, label, dir) => { const b = document.createElement('button'); b.className = 'arr ' + cls; b.type = 'button'; b.setAttribute('aria-label', label); b.innerHTML = `<span>${dir<0?'‹':'›'}</span>`; b.hidden = true;
+    b.addEventListener('click', () => el.scrollBy({left: dir*Math.max(160, el.clientWidth*.7)})); w.append(b); return b; };
+  const L = mk('l','왼쪽으로 넘기기',-1), R = mk('r','오른쪽으로 넘기기',1);
+  const upd = () => { const max = el.scrollWidth - el.clientWidth; L.hidden = el.scrollLeft <= 2; R.hidden = el.scrollLeft >= max - 2; };
+  el.addEventListener('scroll', upd, {passive:true});
+  rails.push(upd);
+}
+const syncRails = () => requestAnimationFrame(() => rails.forEach(f => f()));
+const rObs = new ResizeObserver(syncRails); rObs.observe(document.body);
+new MutationObserver(syncRails).observe(document.querySelector('.page'), {childList:true, subtree:true});
 
 $('days').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; day = b.dataset.d; try{sessionStorage.setItem('sc-day',day)}catch(x){} show(); b.scrollIntoView({inline:'nearest',block:'nearest'}); });
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; sp = b.dataset.s; draw(); });
