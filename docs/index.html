@@ -308,7 +308,9 @@ function drawStats(){
   let off = 0, svg = '';
   seg.forEach(([k,n],i) => {
     const f = n/sum, len = f*C;
-    svg += `<circle cx="160" cy="160" r="${R}" fill="none" stroke="${PAL[i]}" stroke-width="${W}" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 160 160)"><title>${esc(k)} ${Math.round(f*100)}%</title></circle>`;
+    { const a0 = off/C*2*Math.PI - Math.PI/2, a1 = (off+len)/C*2*Math.PI - Math.PI/2, ro = R+W/2, ri = R-W/2, big = len > C/2 ? 1 : 0, P = (r,a) => `${(160+r*Math.cos(a)).toFixed(2)} ${(160+r*Math.sin(a)).toFixed(2)}`;
+      const d = f >= .9999 ? `M160 ${160-ro}A${ro} ${ro} 0 1 1 159.99 ${160-ro}ZM160 ${160-ri}A${ri} ${ri} 0 1 0 159.99 ${160-ri}Z` : `M${P(ro,a0)}A${ro} ${ro} 0 ${big} 1 ${P(ro,a1)}L${P(ri,a1)}A${ri} ${ri} 0 ${big} 0 ${P(ri,a0)}Z`;
+      svg += `<path d="${d}" fill="${PAL[i]}" fill-rule="evenodd" stroke="#fff" stroke-width="1.5"><title>${esc(k)} ${Math.round(f*100)}%</title></path>`; }
     if (f >= .06) {
       const ang = (off + len/2)/C*2*Math.PI - Math.PI/2;
       svg += `<text x="${160+R*Math.cos(ang)}" y="${160+R*Math.sin(ang)}" text-anchor="middle" dominant-baseline="central"${i>=3?' style="fill:#191f28"':''}>${Math.round(f*100)}%</text>`;
