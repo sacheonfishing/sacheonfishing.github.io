@@ -267,6 +267,13 @@ function draw(){
     return `<section><div class="lh"><h2>${esc(s)}</h2><span>${l.length}척 · 출조 ${n.toLocaleString()}명</span></div>${list.map(row).join('')}</section>`;
   }).join('') : '<div class="empty">조건에 맞는 배가 없어요</div>';
 }
+// 어종별 출조하는 배 수 (사천·삼천포만 알 수 있음)
+function shipCount(){
+  if (region !== '사천·삼천포') return null;
+  const c = {};
+  for (const r of DATA[day] || []) if (live(r)) c[r.sp[0]] = (c[r.sp[0]]||0) + 1;
+  return c;
+}
 function regionData(){
   if (region === '사천·삼천포') {
     const m = {};
@@ -311,8 +318,9 @@ function drawStats(){
   $('donut').innerHTML = svg;
   $('donut').setAttribute('aria-label', seg.map(([k,n]) => `${k} ${Math.round(n/sum*100)}%`).join(', '));
   $('sCenter').innerHTML = `<b>${Math.round(list[0][1]/sum*100)}<small>%</small></b><span>${esc(list[0][0])}</span>`;
+  const sc = shipCount();
   $('legend').innerHTML = list.map(([k,n],i) => { const c = PAL[Math.min(i,5)], p = n/sum*100;
-    return `<div class="lg"><i style="background:${c}"></i><b>${esc(k)}</b><span>${n.toLocaleString()}명 · ${p<1?'1% 미만':Math.round(p)+'%'}</span><div class="bar"><div style="width:${p}%;background:${c}"></div></div></div>`; }).join('');
+    return `<div class="lg"><i style="background:${c}"></i><b>${esc(k)}</b><span>${n.toLocaleString()}명${sc && sc[k] ? ' · 배 ' + sc[k] + '척' : ''} · ${p<1?'1% 미만':Math.round(p)+'%'}</span><div class="bar"><div style="width:${p}%;background:${c}"></div></div></div>`; }).join('');
 }
 // ── 사천 기록 통계 (history.json: 날짜마다 마지막으로 본 출조 현황) ──
 const FC = ['#1b64da','#00a661','#f59e0b','#8b5cf6','#f04452','#94a3b8'];
