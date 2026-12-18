@@ -1,5 +1,5 @@
 // 선상24 화면이 쓰는 목록 JSON(api.sunsang24.com/ship/list)에서
-// 경남 사천 지역 출조를 오늘부터 DAYS일치 받아 docs/data.json 으로 저장합니다.
+// 경남 사천 지역 출조를 오늘부터 다음 주 일요일까지(8~14일치) 받아 docs/data.json 으로 저장합니다.
 // GitHub Actions 에서 1시간마다 실행됩니다. 직접 돌려보려면: node scrape.mjs
 // 공식 공개 API가 아니라서 선상24가 주소나 형식을 바꾸면 고쳐야 할 수 있어요.
 import https from "node:https";
@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DAYS = 7;                 // 오늘부터 며칠치를 가져올지
+const MIN_DAYS = 7;             // 오늘부터 최소 며칠치, 여기에 다음 주 일요일까지 이어서 받음
 const AREA = "삼천포인근";       // 선상24 지역 필터 값 (/ship/filter/ 의 area 목록)
 const REGION_SI = "사천";        // 그중 ship.area_sub 가 이 값인 배만 남김 (남해군 배 제외)
 const API = "https://api.sunsang24.com/ship/list";
@@ -100,6 +100,9 @@ if (existsSync(OUT)) { try { old = JSON.parse(readFileSync(OUT, "utf8")).days ||
 
 const days = {}, totals = {};
 let ok = 0;
+// 7일 뒤 날짜가 들어간 주의 일요일까지 (금요일이면 열흘, 월요일이면 2주 가까이)
+const wd7 = new Date(now.date(MIN_DAYS - 1) + "T12:00:00Z").getUTCDay();
+const DAYS = MIN_DAYS + (7 - wd7) % 7;
 for (let i = 0; i < DAYS; i++) {
   const ds = now.date(i);
   try {
