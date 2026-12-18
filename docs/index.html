@@ -104,6 +104,7 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 .t-full{background:var(--fill);color:var(--mute)}.t-off{background:var(--red-soft);color:var(--red-ink)}.t-open{background:var(--blue-soft);color:var(--blue-ink)}
 .txt .n{display:inline;color:var(--ink);font-weight:600}
 .txt .tag{display:inline-block}
+.txt .catch{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:#b25e00;background:#fff4e0;border-radius:6px;padding:2px 7px}
 .empty{background:var(--card);margin-top:12px;padding:56px 20px;text-align:center;color:var(--mute)}
 .note{color:var(--mute);font-size:13px;line-height:1.6;padding:20px}
 
@@ -184,7 +185,7 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
     <p class="note" id="sNote">출조 인원은 정원에서 남은 자리를 뺀 예약 인원이에요. 여러 어종을 잡는 배는 첫 번째 어종으로 셌어요. 사천·삼천포는 위 현황판과 같은 자료예요. 전국·지역별은 있는 날짜만 보여줘요.</p>
   </div>
 
-  <p class="note">선상24에 올라온 일정만 모았어요. 전화로만 예약받는 배는 나오지 않아요. 하루 여섯 번(새벽 5시~저녁 8시, 3시간마다) 새로 받아오고, 날씨 때문에 출항이 취소될 수 있으니 실제 출항 여부는 선장님께 꼭 확인해 주세요.</p>
+  <p class="note">선상24에 올라온 일정만 모았어요. 전화로만 예약받는 배는 나오지 않아요. 노란 조황 표시는 배마다 선상24에 올린 최근 2주 조황 글에서 마릿수를 뽑은 추정치예요. 하루 여섯 번(새벽 5시~저녁 8시, 3시간마다) 새로 받아오고, 날씨 때문에 출항이 취소될 수 있으니 실제 출항 여부는 선장님께 꼭 확인해 주세요.</p>
 </div>
 
 <div class="cta"><a href="https://www.sunsang24.com/ship/list/" target="_blank" rel="noopener">선상24에서 예약하기</a></div>
@@ -193,7 +194,7 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 {
 const ORDER = ['주꾸미','문어','갑오징어','감성돔','낙지','볼락','무늬오징어','참돔','광어','우럭'];
 const WD = ['일','월','화','수','목','금','토'];
-let DATA = {}, STATS = null, dates = [], day = '', sp = '전체', view = 'list', region = '사천·삼천포';
+let DATA = {}, STATS = null, REP = {}, dates = [], day = '', sp = '전체', view = 'list', region = '사천·삼천포';
 const PAL = ['#1b64da','#3182f6','#64a8ff','#90c2ff','#c9e2ff','#d1d6db'];
 
 const $ = id => document.getElementById(id);
@@ -286,9 +287,11 @@ function row(r){
   const tag = r.st==='마감' ? '<span class="tag t-full">마감</span>' : r.st==='취소' ? '<span class="tag t-off">출항취소</span>' : r.st==='점검' ? '<span class="tag t-off">점검일</span>' : r.left>0 ? '<span class="tag t-open">예약중</span>' : '';
   const extra = r.sp.length>1 ? ' · ' + esc(r.sp.join('·')) : '';
   const meta = [live(r) ? `<span class="n">출조 ${ppl(r)}/${r.cap}명</span>` : `${r.cap}인승`, r.how && esc(r.how), won(r.price)].filter(Boolean).join(' · ');
+  const rp = REP[r.ship]?.last, md = s => s.slice(5).replace('-', '/');
+  const ct = rp ? `<span class="catch" title="선상24 조황 글에서 뽑은 추정치">${md(rp.date)} 조황 ${rp.fish ? esc(rp.fish) + ' ' : ''}${esc(rp.catch)}</span>` : '';
   const url = 'https://www.sunsang24.com/ship/list/?' + new URLSearchParams(r.ship ? {ship_no: r.ship, sdate: day} : {});
   return `<div class="row${live(r)?'':' dim'}"><div class="ico${r.left>0?' on':''}">${esc(r.dep)}</div>
-    <div class="txt"><b>${esc(r.name)}${tag}</b><span>${esc(r.port)} · ${esc(r.dep)}~${esc(r.arr)}${extra}</span><span class="p">${meta}</span></div><a class="go" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(r.name)} 선상24 페이지">배 보기 ›</a></div>`;
+    <div class="txt"><b>${esc(r.name)}${tag}</b><span>${esc(r.port)} · ${esc(r.dep)}~${esc(r.arr)}${extra}</span><span class="p">${meta}</span>${ct}</div><a class="go" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(r.name)} 선상24 페이지">배 보기 ›</a></div>`;
 }
 
 // 옆으로 넘기는 줄에 좌우 화살표 (폰은 손가락으로 밀어도 됨)
@@ -313,6 +316,7 @@ $('chips').addEventListener('click', e => { const b = e.target.closest('button')
 $('q').addEventListener('input', draw);
 $('views').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; view = b.dataset.v; try{sessionStorage.setItem('sc-view',view)}catch(x){} show(); });
 $('regions').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; region = b.dataset.r; drawStats(); });
+fetch('reports.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { REP = j?.ships || {}; if (view==='list' && dates.length) draw(); }).catch(() => {});
 fetch('stats.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { STATS = j; if (view==='stats' && dates.length) drawStats(); }).catch(() => {});
 $('open').addEventListener('change', draw);
 

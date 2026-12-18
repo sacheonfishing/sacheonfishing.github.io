@@ -5,6 +5,7 @@
 
 - `scrape.mjs` : 선상24 목록 JSON(`api.sunsang24.com/ship/list`)에서 오늘부터 7일치를 받아 `docs/data.json`에 저장 (Node.js만 있으면 됨, 추가 설치 없음)
 - `national.mjs` : 전국 지역별 어종 통계 (시험용. 요청이 많아 선상24가 막아서 자동 실행에서는 빠져 있음)
+- `reports.mjs` : 배별 선상24 조황 글에서 최근 마릿수를 뽑아 `docs/reports.json`에 저장 (한 번에 12척씩, 요청마다 4초 쉼)
 - `docs/index.html` : 손님이 보는 현황판 페이지
 - `.github/workflows/update.yml` : 3시간마다 `scrape.mjs`를 자동 실행하는 설정
 
