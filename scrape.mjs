@@ -116,3 +116,41 @@ if (!ok) { console.log("하루도 못 가져와서 저장하지 않습니다.");
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify({ updated: now.stamp, region: REGION_SI, source: "sunsang24 api", totals, days }, null, 1), "utf8");
 console.log("저장 완료");
+
+// ── 통계용 기록 쌓기: 날짜마다 마지막으로 본 출조 현황을 docs/history.json 에 남김 ──
+// 선상24는 지난 날짜를 주지 않아서, 매번 받은 값을 쌓아 두면 지난 날짜는 그날 마지막 값으로 굳어요.
+const HIST = join(HERE, "docs", "history.json");
+const hist = existsSync(HIST) ? JSON.parse(readFileSync(HIST, "utf8")) : {};
+hist.days ??= {}; hist.tide ??= {};
+const live = r => r.st !== "취소" && r.st !== "점검";
+const ppl = r => live(r) ? Math.max(0, r.cap - (typeof r.st === "number" ? r.st : 0)) : 0;
+for (const [ds, rows] of Object.entries(days)) {
+  const fish = {}, boats = {};
+  let p = 0, ships = 0, cancel = 0;
+  for (const r of rows) {
+    if (r.st === "취소") cancel++;
+    const n = ppl(r);
+    if (!live(r)) continue;
+    ships++; p += n;
+    if (n) fish[r.sp[0]] = (fish[r.sp[0]] || 0) + n;
+    boats[r.ship] = [r.name, r.port, r.sp[0], n, r.cap];   // 이름, 항구, 어종, 출조 인원, 정원
+  }
+  hist.days[ds] = { ppl: p, ships, cancel, fish, boats };
+}
+// 물때: 배 한 척의 이번 달·다음 달 일정에 붙은 물때를 씀 (요청 1~2번)
+try {
+  const one = Object.values(days).flat().find(r => r.ship)?.ship;
+  const months = [...new Set(Object.keys(days).map(d => d.slice(0, 7).replace("-", "")))];
+  for (const ym of months) {
+    await sleep(1500);
+    const list = await getJSON(`https://api.sunsang24.com/ship/schedule_fleet_list/${one}/${ym}?simple=&possible=&eyyyymm=`);
+    for (const x of Array.isArray(list) ? list : []) if (x.sdate && x.tide_water) hist.tide[x.sdate] = x.tide_water;
+  }
+} catch (e) { console.log("물때 실패:", e.message); }
+// 90일 지난 기록은 지움
+const keep = now.date(-90);
+for (const k of Object.keys(hist.days)) if (k < keep) delete hist.days[k];
+for (const k of Object.keys(hist.tide)) if (k < keep) delete hist.tide[k];
+hist.updated = now.stamp;
+writeFileSync(HIST, JSON.stringify(hist), "utf8");
+console.log("기록 저장:", Object.keys(hist.days).length, "일");

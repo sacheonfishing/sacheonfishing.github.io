@@ -131,6 +131,41 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 .lg .bar div{height:100%;border-radius:3px}
 .regions{background:var(--card);padding:14px 0;border-bottom:1px solid var(--line)}
 
+/* 사천 기록 통계 */
+.card{background:var(--card);margin-top:12px;padding:22px 20px 18px}
+.card h3{margin:0;font-size:19px;font-weight:700}
+.card .cap{margin:2px 0 14px;font-size:14px;color:var(--mute)}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi div{background:var(--fill);border-radius:16px;padding:14px}
+.kpi span{display:block;font-size:13px;color:var(--sub)}
+.kpi b{display:block;font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.kpi .up{color:#029359}.kpi .down{color:var(--red-ink)}
+.vbars{display:flex;align-items:flex-end;gap:3px;height:170px;border-bottom:1px solid var(--line)}
+.vb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.vb div{background:#90c2ff;border-radius:4px 4px 0 0;min-height:2px}
+.vb.we div{background:var(--blue)}
+.vb.fu div{background:repeating-linear-gradient(135deg,#c9e2ff 0 4px,#e8f3ff 4px 8px)}
+.vb.fu.we div{background:repeating-linear-gradient(135deg,#90c2ff 0 4px,#c9e2ff 4px 8px)}
+.vb em{position:absolute;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:700;color:var(--sub);white-space:nowrap}
+.vlab{display:flex;gap:3px;margin-top:6px}
+.vlab span{flex:1;text-align:center;font-size:11px;color:var(--mute);white-space:nowrap;overflow:visible}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--sub)}
+.keys i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.rk{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rk:first-of-type{border-top:0}
+.rk>i{font-style:normal;font-size:14px;color:var(--mute);grid-row:1/3}
+.rk b{font-size:16px;font-weight:600}
+.rk .r{text-align:right;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.rk .s{font-size:13px;color:var(--mute)}
+.rk .s.r{font-weight:500}
+.rk .bar{grid-column:2/4;height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:4px}
+.rk .bar div{height:100%;background:var(--blue);border-radius:3px}
+.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--fill)}
+.wk{display:grid;grid-template-columns:64px minmax(0,1fr) 56px;gap:10px;align-items:center;padding:6px 0;font-size:13px;color:var(--sub)}
+.wk b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.grow{color:var(--mute);font-size:13px}
+
 /* BottomCTA */
 .cta{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
 .cta a{display:flex;align-items:center;justify-content:center;max-width:560px;margin:0 auto;min-height:56px;border-radius:16px;background:var(--blue);color:#fff;font-size:17px;font-weight:600;text-decoration:none}
@@ -144,7 +179,7 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
       <h1>사천·삼천포<br>출조 현황판</h1>
       <div class="views" id="views" role="group" aria-label="보기">
         <button data-v="list" aria-pressed="true">출조 현황</button>
-        <button data-v="stats" aria-pressed="false">어종 통계</button>
+        <button data-v="stats" aria-pressed="false">출조 통계</button>
       </div>
     </div>
     <p id="stamp">불러오는 중이에요</p>
@@ -182,7 +217,8 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
       <div class="donut-wrap"><svg id="donut" viewBox="0 0 320 320" role="img"></svg><div class="center" id="sCenter"></div></div>
     </div>
     <div class="legend" id="legend"></div>
-    <p class="note" id="sNote">출조 인원은 정원에서 남은 자리를 뺀 예약 인원이에요. 여러 어종을 잡는 배는 첫 번째 어종으로 셌어요. 사천·삼천포는 위 현황판과 같은 자료예요. 전국·지역별은 있는 날짜만 보여줘요.</p>
+    <div id="hist"></div>
+    <p class="note" id="sNote">출조 인원은 정원에서 남은 자리를 뺀 예약 인원이에요. 여러 어종을 잡는 배는 첫 번째 어종으로 셌어요. 사천·삼천포는 위 현황판과 같은 자료예요. 전국·지역별은 있는 날짜만 보여줘요. 사천 출조 기록은 선상24가 지난 날짜를 주지 않아서 12월 18일부터 갱신 때마다 쌓고 있어요. 날이 갈수록 기간이 늘어나요.</p>
   </div>
 
   <p class="note">선상24에 올라온 일정만 모았어요. 전화로만 예약받는 배는 나오지 않아요. 노란 조황 표시는 배마다 선상24에 올린 최근 2주 조황 글에서 마릿수를 뽑은 추정치예요. 하루 여섯 번(새벽 5시~저녁 8시, 3시간마다) 새로 받아오고, 날씨 때문에 출항이 취소될 수 있으니 실제 출항 여부는 선장님께 꼭 확인해 주세요.</p>
@@ -194,7 +230,7 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 {
 const ORDER = ['주꾸미','문어','갑오징어','감성돔','낙지','볼락','무늬오징어','참돔','광어','우럭'];
 const WD = ['일','월','화','수','목','금','토'];
-let DATA = {}, STATS = null, REP = {}, dates = [], day = '', sp = '전체', view = 'list', region = '사천·삼천포';
+let DATA = {}, STATS = null, REP = {}, HIST = null, dates = [], day = '', sp = '전체', view = 'list', region = '사천·삼천포';
 const PAL = ['#1b64da','#3182f6','#64a8ff','#90c2ff','#c9e2ff','#d1d6db'];
 
 const $ = id => document.getElementById(id);
@@ -240,6 +276,7 @@ function regionData(){
   return STATS?.days?.[day]?.[region] || null;
 }
 function drawStats(){
+  drawHist();
   const all = STATS?.days?.[day] || {};
   const tot = m => Object.values(m||{}).reduce((a,b)=>a+b,0);
   const regs = ['사천·삼천포', ...(all['전국'] ? ['전국'] : []), ...Object.keys(all).filter(k => k!=='전국').sort((a,b) => tot(all[b]) - tot(all[a]))];
@@ -276,6 +313,80 @@ function drawStats(){
   $('sCenter').innerHTML = `<b>${Math.round(list[0][1]/sum*100)}<small>%</small></b><span>${esc(list[0][0])}</span>`;
   $('legend').innerHTML = list.map(([k,n],i) => { const c = PAL[Math.min(i,5)], p = n/sum*100;
     return `<div class="lg"><i style="background:${c}"></i><b>${esc(k)}</b><span>${n.toLocaleString()}명 · ${p<1?'1% 미만':Math.round(p)+'%'}</span><div class="bar"><div style="width:${p}%;background:${c}"></div></div></div>`; }).join('');
+}
+// ── 사천 기록 통계 (history.json: 날짜마다 마지막으로 본 출조 현황) ──
+const FC = ['#1b64da','#00a661','#f59e0b','#8b5cf6','#f04452','#94a3b8'];
+const sumv = o => Object.values(o||{}).reduce((a,b)=>a+b,0);
+const md = d => { const x = new Date(d+'T12:00:00'); return `${x.getMonth()+1}/${x.getDate()}`; };
+const isWE = d => [0,6].includes(new Date(d+'T12:00:00').getDay());
+const pct = (a,b) => b ? Math.round((a-b)/b*100) : null;
+function drawHist(){
+  const box = $('hist');
+  if (region !== '사천·삼천포' || !HIST) { box.innerHTML = ''; return; }
+  const all = HIST.days;
+  const past = Object.keys(all).filter(d => d <= t0).sort().slice(-30);
+  const futr = dates.filter(d => d > t0);
+  if (!past.length) { box.innerHTML = ''; return; }
+  const P = d => all[d]?.ppl || 0;
+  const tot = past.reduce((a,d)=>a+P(d),0), sail = past.reduce((a,d)=>a+(all[d].ships||0),0);
+  const l7 = past.slice(-7), p7 = past.slice(-14,-7);
+  const s7 = l7.reduce((a,d)=>a+P(d),0), sp7 = p7.reduce((a,d)=>a+P(d),0), g7 = p7.length===7 ? pct(s7,sp7) : null;
+  const we = past.filter(isWE), wd = past.filter(d=>!isWE(d));
+  const avg = a => a.length ? Math.round(a.reduce((s,d)=>s+P(d),0)/a.length) : 0;
+  const cancel = past.reduce((a,d)=>a+(all[d].cancel||0),0), badDays = past.filter(d => (all[d].cancel||0) >= 3).length;
+  const span = `${md(past[0])}~${md(past.at(-1))} (${past.length}일)`;
+  let out = '';
+  out += `<div class="card"><h3>사천 출조 기록</h3><p class="cap">${span} · 날짜마다 그날 마지막으로 본 예약 기준</p><div class="kpi">
+    <div><span>기록 기간 출조 인원</span><b>${tot.toLocaleString()}명</b><small>배 ${sail.toLocaleString()}회 출조</small></div>
+    <div><span>최근 7일</span><b>${s7.toLocaleString()}명</b><small class="${g7>0?'up':g7<0?'down':''}">${g7==null ? '이전 7일 기록 모으는 중' : `이전 7일보다 ${g7>0?'+':''}${g7}%`}</small></div>
+    <div><span>주말 하루 평균</span><b>${avg(we).toLocaleString()}명</b><small>평일 ${avg(wd).toLocaleString()}명</small></div>
+    <div><span>출항 취소</span><b>${cancel}척</b><small>3척 이상 취소된 날 ${badDays}일</small></div></div></div>`;
+  // 일별 출조 인원 (지난 날 + 앞으로 예약)
+  const bars = [...past.map(d => [d, P(d), false]), ...futr.map(d => [d, (DATA[d]||[]).reduce((a,r)=>a+ppl(r),0), true])];
+  const mx = Math.max(1, ...bars.map(b=>b[1]));
+  const every = Math.ceil(bars.length/8);
+  out += `<div class="card"><h3>일별 출조 인원</h3><p class="cap">진한 막대가 주말, 빗금은 아직 안 온 날(지금까지 잡힌 예약)</p>
+    <div class="vbars">${bars.map(([d,n,f]) => `<div class="vb${isWE(d)?' we':''}${f?' fu':''}" title="${md(d)} ${n.toLocaleString()}명"><em style="bottom:calc(${n/mx*100}% + 2px)">${bars.length<=10?n.toLocaleString():''}</em><div style="height:${n/mx*100}%"></div></div>`).join('')}</div>
+    <div class="vlab">${bars.map(([d],i) => `<span>${i%every===0?md(d):''}</span>`).join('')}</div></div>`;
+  // 어종 순위
+  const fsum = {}, f7 = {}, fp7 = {};
+  for (const d of past) for (const [k,n] of Object.entries(all[d].fish||{})) { fsum[k]=(fsum[k]||0)+n; if (l7.includes(d)) f7[k]=(f7[k]||0)+n; if (p7.includes(d)) fp7[k]=(fp7[k]||0)+n; }
+  const fr = Object.entries(fsum).sort((a,b)=>b[1]-a[1]);
+  const fmax = fr[0]?.[1] || 1;
+  out += `<div class="card"><h3>어종 순위</h3><p class="cap">기록 기간 출조 인원${p7.length===7?', 최근 7일 변화':''}</p>${fr.slice(0,8).map(([k,n],i) => { const g = p7.length===7 ? pct(f7[k]||0, fp7[k]||0) : null;
+    return `<div class="rk"><i>${i+1}</i><b>${esc(k)}</b><span class="r">${n.toLocaleString()}명</span><span class="s">${Math.round(n/tot*100)}%</span><span class="s r">${g==null?'':`7일 ${g>0?'+':''}${g}%`}</span><div class="bar"><div style="width:${n/fmax*100}%"></div></div></div>`; }).join('')}</div>`;
+  // 어종별 주간 변화 (월요일 시작 주, 하루 평균)
+  const top = fr.slice(0,5).map(x=>x[0]);
+  const wkOf = d => { const x = new Date(d+'T12:00:00'); x.setDate(x.getDate()-((x.getDay()+6)%7)); return ymd(x); };
+  const wks = {};
+  for (const d of past) { const w = wkOf(d); (wks[w] ??= {n:0, f:{}}).n++; for (const [k,n] of Object.entries(all[d].fish||{})) { const kk = top.includes(k)?k:'그 외'; wks[w].f[kk]=(wks[w].f[kk]||0)+n; } }
+  const wl = Object.entries(wks).sort();
+  const wmax = Math.max(1, ...wl.map(([,w]) => sumv(w.f)/w.n));
+  const keys = [...top, '그 외'];
+  out += `<div class="card"><h3>어종별 출조 인원 변화</h3><p class="cap">주별 하루 평균 인원</p>${wl.map(([w,o]) => { const t = sumv(o.f)/o.n;
+    return `<div class="wk"><span>${md(w)}~<br><small class="grow">${o.n}일 기록</small></span><div class="stack" style="width:${t/wmax*100}%">${keys.map((k,i) => o.f[k] ? `<div title="${esc(k)} ${Math.round(o.f[k]/o.n)}명" style="width:${o.f[k]/sumv(o.f)*100}%;background:${FC[i]}"></div>` : '').join('')}</div><b>${Math.round(t).toLocaleString()}명</b></div>`; }).join('')}
+    <div class="keys">${keys.map((k,i) => `<span><i style="background:${FC[i]}"></i>${esc(k)}</span>`).join('')}</div></div>`;
+  // 손님 많은 배
+  const bt = {};
+  for (const d of past) for (const [no,[name,port,fish,n,cap]] of Object.entries(all[d].boats||{})) { const b = bt[no] ??= {name,port,fish,n:0,cap:0,days:0,fc:{}}; b.n+=n; b.cap+=cap; if (n) b.days++; b.fc[fish]=(b.fc[fish]||0)+n; }
+  const br = Object.values(bt).filter(b=>b.n).sort((a,b)=>b.n-a.n).slice(0,10);
+  out += `<div class="card"><h3>손님 많은 배</h3><p class="cap">기록 기간 출조 인원 순, 상위 10척</p>${br.map((b,i) => { const mf = Object.entries(b.fc).sort((x,y)=>y[1]-x[1])[0][0];
+    return `<div class="rk"><i>${i+1}</i><b>${esc(b.name)}</b><span class="r">${b.n.toLocaleString()}명</span><span class="s">${esc(b.port)} · ${esc(mf)} · 출조 ${b.days}일</span><span class="s r">탑승률 ${Math.round(b.n/b.cap*100)}%</span></div>`; }).join('')}</div>`;
+  // 다가오는 날 예약 현황
+  const up = dates.filter(d => d >= t0).map(d => [d, (DATA[d]||[]).reduce((a,r)=>a+ppl(r),0), (DATA[d]||[]).filter(live).length]);
+  const umax = Math.max(1, ...up.map(u=>u[1]));
+  out += `<div class="card"><h3>다가오는 날 예약 현황</h3><p class="cap">지금까지 잡힌 인원</p>${up.map(([d,n,s]) => { const [a] = dlabel(d);
+    return `<div class="rk" style="grid-template-columns:minmax(0,1fr) auto"><b>${md(d)} (${a.replace('요일','')})</b><span class="r">${n.toLocaleString()}명</span><span class="s" style="grid-column:2;text-align:right">배 ${s}척</span><div class="bar" style="grid-column:1/3"><div style="width:${n/umax*100}%"></div></div></div>`; }).join('')}</div>`;
+  // 물때별 출조 인원
+  const TORDER = [...Array.from({length:14},(_,i)=>(i+1)+'물'), '조금', '무시'];
+  const td = {};
+  for (const d of past) { const t = HIST.tide?.[d]; if (t) td[t] = (td[t]||0) + P(d); }
+  const tl = TORDER.filter(t => t in td);
+  if (tl.length) { const tmax = Math.max(1, ...tl.map(t=>td[t]));
+    out += `<div class="card"><h3>물때별 출조 인원</h3><p class="cap">기록 기간 합계 (숫자는 몇 물)</p>
+      <div class="vbars">${tl.map(t => `<div class="vb we" title="${t} ${td[t].toLocaleString()}명"><em style="bottom:calc(${td[t]/tmax*100}% + 2px)">${tl.length<=8?td[t].toLocaleString():''}</em><div style="height:${td[t]/tmax*100}%"></div></div>`).join('')}</div>
+      <div class="vlab">${tl.map(t => `<span>${t.replace('물','')}</span>`).join('')}</div></div>`; }
+  box.innerHTML = out;
 }
 function show(){
   for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v===view);
@@ -317,6 +428,7 @@ $('q').addEventListener('input', draw);
 $('views').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; view = b.dataset.v; try{sessionStorage.setItem('sc-view',view)}catch(x){} show(); });
 $('regions').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; region = b.dataset.r; drawStats(); });
 fetch('reports.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { REP = j?.ships || {}; if (view==='list' && dates.length) draw(); }).catch(() => {});
+fetch('history.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { HIST = j; if (view==='stats' && dates.length) drawStats(); }).catch(() => {});
 fetch('stats.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { STATS = j; if (view==='stats' && dates.length) drawStats(); }).catch(() => {});
 $('open').addEventListener('change', draw);
 
