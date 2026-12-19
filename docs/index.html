@@ -167,9 +167,10 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 .grow{color:var(--mute);font-size:13px}
 
 /* 전국 트렌드 */
-.seas{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
-.seas button{border:0;border-radius:999px;padding:0 11px;min-height:40px;background:var(--fill);color:var(--sub);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.seas button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.seas{display:flex;gap:2px;margin-bottom:20px;padding:4px;border-radius:14px;background:var(--fill)}
+.seas[hidden]{display:none}
+.seas button{flex:1 1 auto;min-height:40px;padding:0 4px;border:0;border-radius:10px;background:none;color:var(--sub);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
+.seas button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .tl{display:block;width:100%;height:auto;margin-bottom:4px}
 .tl text{font-size:11px;fill:var(--mute)}
 .tl line{stroke:var(--line)}
@@ -237,6 +238,7 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
   <div id="vStats" hidden>
     <div class="regions"><div class="chips" id="regions" aria-label="지역"></div></div>
     <div class="donut-card">
+      <div class="seas" id="seas" role="group" aria-label="바다" hidden></div>
       <div class="when" id="sWhen"></div>
       <h2 id="sTitle"></h2>
       <p class="tot" id="sTot"></p>
@@ -245,7 +247,7 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
     <div class="legend" id="legend"></div>
     <div id="trend"></div>
     <div id="hist"></div>
-    <p class="note" id="sNote">출조 인원은 정원에서 남은 자리를 뺀 예약 인원이에요. 여러 어종을 잡는 배는 첫 번째 어종으로 셌어요. 사천·삼천포는 위 현황판과 같은 자료예요. 전국·지역별은 하루 한 번 새벽에 그날 예약만 받아서, 앞으로 올 날짜에는 나오지 않아요. 사천 출조 기록은 선상24가 지난 날짜를 주지 않아서 12월 18일부터 갱신 때마다 쌓고 있어요. 날이 갈수록 기간이 늘어나요.</p>
+    <p class="note" id="sNote">출조 인원은 정원에서 남은 자리를 뺀 예약 인원이에요. 여러 어종을 잡는 배는 첫 번째 어종으로 셌어요. 사천·삼천포는 위 현황판과 같은 자료예요. 전국 자료는 하루 한 번 새벽에 그날 예약만 받아서, 앞으로 올 날짜를 고르면 가장 최근 기록을 보여줘요. 사천 출조 기록은 선상24가 지난 날짜를 주지 않아서 12월 18일부터 갱신 때마다 쌓고 있어요. 날이 갈수록 기간이 늘어나요.</p>
   </div>
 
   <p class="note">선상24에 올라온 일정만 모았어요. 전화로만 예약받는 배는 나오지 않아요. 노란 조황 표시는 배마다 선상24에 올린 최근 2주 조황 글에서 마릿수를 뽑은 추정치예요. 하루 여섯 번(새벽 5시~저녁 8시, 3시간마다) 새로 받아오고, 날씨 때문에 출항이 취소될 수 있으니 실제 출항 여부는 선장님께 꼭 확인해 주세요.</p>
@@ -275,7 +277,7 @@ function drawWeek(){
   const w = dates.map(d => [d, DATA[d].reduce((a,r)=>a+ppl(r),0), DATA[d].filter(r => ppl(r)>0).length]);
   const mp = Math.max(1, ...w.map(x=>x[1])), ms = Math.max(1, ...w.map(x=>x[2]));
   $('week').hidden = false;
-  $('week').innerHTML = `<h2>날짜별 출조 예약</h2><div class="keys"><span><i class="kp"></i>출조 인원(명)</span><span><i class="ks"></i>예약 손님 있는 배(척)</span></div>
+  $('week').innerHTML = `<h2>사천·삼천포 날짜별 출조 예약</h2><div class="keys"><span><i class="kp"></i>출조 인원(명)</span><span><i class="ks"></i>예약 손님 있는 배(척)</span></div>
     <div class="wkg">${w.map(([d,n,s]) => { const [a,b] = dlabel(d); return `<button type="button" data-d="${d}" aria-pressed="${d===day}" aria-label="${a} ${b} 출조 인원 ${n}명, 배 ${s}척">
       <span class="b p"><em>${n.toLocaleString()}</em><i style="height:${Math.round(n/mp*92)}px"></i></span><span class="b s"><em>${s}</em><i style="height:${Math.round(s/ms*46)}px"></i></span></button>`; }).join('')}</div>`;
   $('week').querySelector('.wkg').scrollLeft = $('days').scrollLeft;
@@ -317,16 +319,20 @@ function regionData(){
     for (const r of DATA[day] || []) { const n = ppl(r); if (n) m[r.sp[0]] = (m[r.sp[0]]||0) + n; }
     return m;
   }
-  return STATS?.days?.[day]?.[region] || null;
+  const d = seaDay(); return d ? seaOf(region, d) : null;
 }
+// 바다별 자료는 하루 한 번 그날 것만 있어서, 고른 날짜에 없으면 가장 최근 날짜를 씀
+let lastSea = '전체';
+const regName = () => region === '전체' ? '전국' : region;
+const seaDay = () => STATS?.days?.[day] ? day : Object.keys(STATS?.days || {}).sort().at(-1);
+const seaOf = (s, d) => { const m = {}; for (const r of SEAS[s]) for (const [k,n] of Object.entries(STATS.days[d][r]||{})) m[k] = (m[k]||0)+n; return m; };
 // ── 전국 트렌드 (stats.json: 하루 한 번 지역별·어종별 합계) ──
-const SEAS = {'서해':['인천','경기','충남','전북'], '남해서부':['전남'], '남해동부':['경남','부산'], '동해':['강원','경북','울산'], '제주':['제주']};
-let sea = '남해동부';
+const SEAS = {'전체':['전국'], '서해':['인천','경기','충남','전북'], '남해서부':['전남'], '남해동부':['경남','부산'], '동해':['강원','경북','울산'], '제주':['제주']};
 function drawTrend(){
   const ds = Object.keys(STATS?.days || {}).sort();
-  if (!ds.length) { $('trend').innerHTML = ''; return; }
-  const of = d => { const m = {}; for (const r of SEAS[sea]) for (const [k,n] of Object.entries(STATS.days[d][r]||{})) m[k] = (m[k]||0)+n; return m; };
-  const recs = ds.map(d => [d, of(d)]);
+  const sea = region;
+  if (!ds.length || !SEAS[sea]) { $('trend').innerHTML = ''; return; }
+  const recs = ds.map(d => [d, seaOf(sea, d)]);
   const avg = a => { const m = {}; for (const [,o] of a) for (const k in o) m[k] = (m[k]||0)+o[k]/a.length; return m; };
   // 두 주까지는 날짜별, 그 뒤로는 주별 하루 평균
   const daily = recs.length <= 14, wk = {};
@@ -344,24 +350,23 @@ function drawTrend(){
   s += top.map(([k],j) => `<polyline fill="none" stroke="${FC[j]}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(([,o],i) => X(i)+','+Y(o[k]||0)).join(' ')}"/>` + pts.map(([d,o],i) => `<circle cx="${X(i)}" cy="${Y(o[k]||0)}" r="3.5" fill="${FC[j]}"><title>${md(d)} ${esc(k)} ${Math.round(o[k]||0).toLocaleString()}명</title></circle>`).join('')).join('');
   const mvs = cmp ? Object.keys({...A,...B}).filter(k => Math.max(A[k]||0,B[k]||0) >= 10).map(k => [k, (A[k]||0)-(B[k]||0)]).sort((a,b)=>b[1]-a[1]) : [];
   const up = mvs.filter(x=>x[1]>0).slice(0,2).map(x=>esc(x[0])), dn = mvs.filter(x=>x[1]<0).slice(-2).reverse().map(x=>esc(x[0]));
-  $('trend').innerHTML = `<div class="card"><h3>전국 트렌드</h3><p class="cap">${sea} (${SEAS[sea].join('·')}) · 어종별 출조 인원, ${daily?'날짜별':'주별 하루 평균'}</p>
-    <div class="seas" role="group" aria-label="바다">${Object.keys(SEAS).map(k => `<button type="button" data-k="${k}" aria-pressed="${k===sea}">${k}</button>`).join('')}</div>
+  $('trend').innerHTML = `<div class="card"><h3>${regName()} 트렌드</h3><p class="cap">${SEAS[sea].join('·')} · 어종별 출조 인원, ${daily?'날짜별':'주별 하루 평균'}</p>
     ${top.length ? `<svg class="tl" viewBox="0 0 ${W} ${H}" role="img" aria-label="${sea} 어종별 출조 인원 추세">${s}</svg>
     <div class="keys">${top.map(([k],i) => `<span><i style="background:${FC[i]}"></i>${esc(k)}</span>`).join('')}</div>
     <p class="mv">${cmp ? [up.length&&`<b>늘어나는 어종</b> ${up.join(', ')}`, dn.length&&`<b>줄어드는 어종</b> ${dn.join(', ')}`].filter(Boolean).join('<br>') : `<span class="grow">${ds.length}일치 기록이 있어요. 늘고 줄어드는 어종은 2주쯤 쌓이면 보여요.</span>`}</p>
-    ${top.map(([k,n],i) => { const g = cmp ? pct(n, B[k]||0) : null; return `<div class="rk"><i>${i+1}</i><b>${esc(k)}</b><span class="r">하루 ${Math.round(n).toLocaleString()}명</span><span class="s">${sea} 출조의 ${Math.round(n/sum*100)}%</span><span class="s r">${g==null?'':`지난주보다 ${g>0?'+':''}${g}%`}</span></div>`; }).join('')}` : '<p class="cap">아직 기록이 없어요</p>'}</div>`;
+    ${top.map(([k,n],i) => { const g = cmp ? pct(n, B[k]||0) : null; return `<div class="rk"><i>${i+1}</i><b>${esc(k)}</b><span class="r">하루 ${Math.round(n).toLocaleString()}명</span><span class="s">${regName()} 출조의 ${Math.round(n/sum*100)}%</span><span class="s r">${g==null?'':`지난주보다 ${g>0?'+':''}${g}%`}</span></div>`; }).join('')}` : '<p class="cap">아직 기록이 없어요</p>'}</div>`;
 }
 function drawStats(){
+  const hasNat = Object.keys(STATS?.days || {}).length > 0, nat = hasNat && !!SEAS[region];
+  if (!nat) region = '사천·삼천포';
+  $('regions').innerHTML = (hasNat ? ['사천·삼천포','전국'] : ['사천·삼천포']).map(r => `<button data-r="${r}" aria-pressed="${(r==='전국')===nat}">${r}</button>`).join('');
+  $('seas').hidden = !nat;
+  $('seas').innerHTML = nat ? Object.keys(SEAS).map(k => `<button type="button" data-k="${k}" aria-pressed="${k===region}">${k}</button>`).join('') : '';
   drawTrend();
   drawHist();
-  const all = STATS?.days?.[day] || {};
-  const tot = m => Object.values(m||{}).reduce((a,b)=>a+b,0);
-  const regs = ['사천·삼천포', ...(all['전국'] ? ['전국'] : []), ...Object.keys(all).filter(k => k!=='전국').sort((a,b) => tot(all[b]) - tot(all[a]))];
-  if (!regs.includes(region)) region = '사천·삼천포';
-  $('regions').innerHTML = regs.map(r => `<button data-r="${esc(r)}" aria-pressed="${r===region}">${esc(r)}</button>`).join('');
-  const [a, b] = dlabel(day);
-  $('sWhen').textContent = `${b.replace('.', '월 ')}일 ${a}`;
-  $('sTitle').innerHTML = `${esc(region)}<br><em>어종별 출조 비율</em>`;
+  const sd = SEAS[region] ? seaDay() : day, [a, b] = dlabel(sd);
+  $('sWhen').textContent = `${b.replace('.', '월 ')}일 ${a}` + (sd !== day ? ' (가장 최근 기록)' : '');
+  $('sTitle').innerHTML = `${esc(regName())}<br><em>어종별 출조 비율</em>`;
   const m = regionData();
   const list = Object.entries(m || {}).sort((x,y) => y[1]-x[1]);
   const sum = list.reduce((s,[,n])=>s+n,0);
@@ -520,8 +525,8 @@ $('week').addEventListener('click', e => { const b = e.target.closest('button');
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; sp = b.dataset.s; draw(); });
 $('q').addEventListener('input', draw);
 $('views').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; view = b.dataset.v; try{sessionStorage.setItem('sc-view',view)}catch(x){} show(); });
-$('trend').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; sea = b.dataset.k; drawTrend(); $('trend').querySelector('[aria-pressed=true]').focus({preventScroll:true}); });
-$('regions').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; region = b.dataset.r; drawStats(); });
+$('regions').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; region = b.dataset.r === '전국' ? lastSea : b.dataset.r; drawStats(); });
+$('seas').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; region = lastSea = b.dataset.k; drawStats(); $('seas').querySelector('[aria-pressed=true]').focus({preventScroll:true}); });
 fetch('reports.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { REP = j?.ships || {}; if (view==='list' && dates.length) draw(); }).catch(() => {});
 fetch('history.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { HIST = j; if (view==='stats' && dates.length) drawStats(); }).catch(() => {});
 fetch('stats.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { STATS = j; if (view==='stats' && dates.length) drawStats(); }).catch(() => {});
