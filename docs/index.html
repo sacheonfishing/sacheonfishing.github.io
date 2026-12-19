@@ -49,7 +49,7 @@ button,input{font:inherit;color:inherit}
 .arr span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:18px;font-weight:700;line-height:1}
 .tabs{background:var(--card);display:flex;scroll-behavior:smooth;overflow-x:auto;scrollbar-width:none;padding:0 12px;border-bottom:1px solid var(--line)}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;background:none;border:0;padding:14px 10px 12px;min-height:48px;font-size:16px;font-weight:600;color:var(--mute);cursor:pointer;position:relative}
+.tabs button{flex:1 0 58px;min-width:0;white-space:nowrap;background:none;border:0;padding:8px 0 12px;min-height:48px;font-size:16px;font-weight:600;color:var(--mute);cursor:pointer;position:relative}
 .tabs button[aria-selected=true]{color:var(--ink)}
 .tabs button[aria-selected=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--ink);border-radius:2px}
 .tabs small{display:block;font-size:12px;font-weight:500;margin-top:-2px}
@@ -167,19 +167,19 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 .grow{color:var(--mute);font-size:13px}
 
 /* 맨 위 일주일 막대그래프 */
-.week{padding:20px 20px 14px}
-.week h2{margin:0;font-size:17px;font-weight:700}
-.week .keys{margin:6px 0 8px}
-.wkg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.wkg button{display:block;min-width:0;padding:6px 2px;border:0;border-radius:12px;background:none;font:inherit;color:var(--sub);cursor:pointer}
+.week{padding:20px 0 0}
+.week h2{margin:0 20px;font-size:17px;font-weight:700}
+.week .keys{margin:6px 20px 8px}
+/* 칸 너비와 좌우 여백을 아래 날짜 탭(.tabs)과 똑같이 맞춤 */
+.wkg{display:flex;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.wkg::-webkit-scrollbar{display:none}
+.wkg button{flex:1 0 58px;min-width:0;padding:6px 0 8px;border:0;border-radius:12px;background:none;font:inherit;color:var(--sub);cursor:pointer}
 .wkg button[aria-pressed=true]{background:var(--fill);color:var(--ink)}
 .wkg .b{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 .wkg .p{height:112px}.wkg .s{height:66px;margin-top:6px}
 .wkg .b em{font-style:normal;font-size:12px;font-weight:700;line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wkg .b i{display:block;width:70%;max-width:34px;min-height:2px;border-radius:4px 4px 0 0}
 .wkg .p i,.keys .kp{background:var(--blue)}.wkg .s i,.keys .ks{background:#00a661}
-.wkg .d{display:block;margin-top:6px;font-size:13px;font-weight:600;line-height:1.3}
-.wkg .d small{display:block;font-size:11px;font-weight:500}
 
 /* BottomCTA */
 .cta{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
@@ -262,13 +262,13 @@ const won = n => n ? (n%10000===0 ? `${n/10000}만원` : n.toLocaleString()+'원
 
 // 맨 위 일주일 막대그래프: 출조 인원 + 손님 있는 배 (누르면 그 날짜로)
 function drawWeek(){
-  const w = dates.slice(0,7).map(d => [d, DATA[d].reduce((a,r)=>a+ppl(r),0), DATA[d].filter(r => ppl(r)>0).length]);
+  const w = dates.map(d => [d, DATA[d].reduce((a,r)=>a+ppl(r),0), DATA[d].filter(r => ppl(r)>0).length]);
   const mp = Math.max(1, ...w.map(x=>x[1])), ms = Math.max(1, ...w.map(x=>x[2]));
   $('week').hidden = false;
-  $('week').innerHTML = `<h2>일주일 출조 예약</h2><div class="keys"><span><i class="kp"></i>출조 인원(명)</span><span><i class="ks"></i>예약 손님 있는 배(척)</span></div>
+  $('week').innerHTML = `<h2>날짜별 출조 예약</h2><div class="keys"><span><i class="kp"></i>출조 인원(명)</span><span><i class="ks"></i>예약 손님 있는 배(척)</span></div>
     <div class="wkg">${w.map(([d,n,s]) => { const [a,b] = dlabel(d); return `<button type="button" data-d="${d}" aria-pressed="${d===day}" aria-label="${a} ${b} 출조 인원 ${n}명, 배 ${s}척">
-      <span class="b p"><em>${n.toLocaleString()}</em><i style="height:${Math.round(n/mp*92)}px"></i></span><span class="b s"><em>${s}</em><i style="height:${Math.round(s/ms*46)}px"></i></span>
-      <span class="d">${a.replace('요일','')}<small>${b}</small></span></button>`; }).join('')}</div>`;
+      <span class="b p"><em>${n.toLocaleString()}</em><i style="height:${Math.round(n/mp*92)}px"></i></span><span class="b s"><em>${s}</em><i style="height:${Math.round(s/ms*46)}px"></i></span></button>`; }).join('')}</div>`;
+  $('week').querySelector('.wkg').scrollLeft = $('days').scrollLeft;
 }
 function draw(){
   $('days').innerHTML = dates.map(d => { const [a,b] = dlabel(d); return `<button role="tab" data-d="${d}" aria-selected="${d===day}">${a}<small>${b}</small></button>`; }).join('');
@@ -461,7 +461,18 @@ const syncRails = () => requestAnimationFrame(() => rails.forEach(f => f()));
 const rObs = new ResizeObserver(syncRails); rObs.observe(document.body);
 new MutationObserver(syncRails).observe(document.querySelector('.page'), {childList:true, subtree:true});
 
-$('days').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; day = b.dataset.d; try{sessionStorage.setItem('sc-day',day)}catch(x){} show(); b.scrollIntoView({inline:'nearest',block:'nearest'}); });
+$('days').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; day = b.dataset.d; try{sessionStorage.setItem('sc-day',day)}catch(x){} show(); });
+// 그래프와 날짜 탭은 항상 같이 옆으로 움직임
+// 따라 움직인 쪽에서 나는 스크롤 신호는 무시해야 부드러운 이동이 끊기지 않음
+const echo = new WeakMap();
+const follow = (from, to) => {
+  if (!to) return;
+  if (echo.has(from) && Math.abs(echo.get(from) - from.scrollLeft) <= 1) { echo.delete(from); return; }
+  if (Math.abs(to.scrollLeft - from.scrollLeft) <= 1) return;
+  to.scrollTo({left: from.scrollLeft, behavior: 'instant'}); echo.set(to, to.scrollLeft);
+};
+$('days').addEventListener('scroll', () => follow($('days'), $('week').querySelector('.wkg')), {passive:true});
+$('week').addEventListener('scroll', e => follow(e.target, $('days')), {passive:true, capture:true});
 $('week').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; $('days').querySelector(`[data-d="${b.dataset.d}"]`)?.click(); $('week').querySelector(`[data-d="${b.dataset.d}"]`)?.focus({preventScroll:true}); });
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; sp = b.dataset.s; draw(); });
 $('q').addEventListener('input', draw);
@@ -482,6 +493,7 @@ fetch('data.json?t=' + Date.now()).then(r => r.json()).then(j => {
   $('stamp').textContent = `선상24 기준 · ${+m}월 ${+dd}일 ${t} 업데이트`;
   try { const v = sessionStorage.getItem('sc-view'); if (v==='stats') view = v; } catch(e){}
   show();
+  { const s = $('days').querySelector('[aria-selected=true]'); if (s) $('days').scrollTo({left: s.offsetLeft - ($('days').clientWidth - s.offsetWidth)/2, behavior:'instant'}); }   // 고른 날짜가 화면 밖이면 보이게
 }).catch(() => { $('stamp').textContent = '자료를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'; });
 }
 </script>
