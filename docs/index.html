@@ -177,15 +177,17 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 .mv{margin:14px 0 4px;font-size:15px;line-height:1.6}
 
 /* 바다 날씨·특보 */
-.warns{display:grid;gap:8px;padding:0 20px 18px;background:var(--card)}
+.warns{display:grid;gap:8px;padding:0 20px 12px;background:var(--card)}
 .warns[hidden]{display:none}
 .warns a{display:block;padding:14px 16px;border-radius:16px;text-decoration:none;font-size:14px;color:var(--sub);background:#fff4e0}
 .warns a b{display:block;font-size:17px;font-weight:700;color:#b25e00}
 .warns a.on{background:var(--red-soft)}.warns a.on b{color:var(--red-ink)}
 .warns a.far{padding:10px 16px;background:var(--fill)}.warns a.far b{font-size:15px;color:var(--ink)}
-.sea{background:var(--card);margin-top:12px;padding:14px 20px}
+.sea{background:var(--card);padding:0 20px 14px}
 .sea[hidden]{display:none}
 .sea h2{margin:0 0 4px;font-size:17px;font-weight:700}
+.sea h2 small{margin-left:4px;font-size:14px;font-weight:600;color:var(--blue-ink)}
+.sea .hvs{min-height:60px}
 .sea .hv{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;padding:4px 0;font-size:15px}
 .sea .hv>span{color:var(--mute);font-size:14px}
 .sea .hv .w{font-size:15px;font-variant-numeric:tabular-nums}
@@ -216,7 +218,7 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 .wkg button{flex:1 0 58px;min-width:0;padding:4px 0 6px;border:0;border-radius:12px;background:none;font:inherit;color:var(--sub);cursor:pointer}
 .wkg button[aria-pressed=true]{background:var(--fill);color:var(--ink)}
 .wkg .b{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
-.wkg .p{height:72px}.wkg .s{height:44px;margin-top:2px}
+.wkg .p{height:102px}.wkg .s{height:60px;margin-top:4px}
 .wkg .b em{font-style:normal;font-size:12px;font-weight:700;line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wkg .b i{display:block;width:70%;max-width:34px;min-height:2px;border-radius:4px 4px 0 0}
 .wkg .p i,.keys .kp{background:var(--blue)}.wkg .s i,.keys .ks{background:#00a661}
@@ -241,6 +243,7 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
   </header>
 
   <div class="warns" id="warns" role="status" hidden></div>
+  <div class="sea" id="sea" hidden></div>
 
   <section class="week" id="week" hidden></section>
 
@@ -252,7 +255,6 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
     <div class="hl"><span>출조 인원</span><b id="kPpl">0</b></div>
     <div><span>마감된 배</span><b id="kFull">0</b></div>
   </div>
-  <div class="sea" id="sea" hidden></div>
 
   <div class="filters">
     <div class="chips" id="chips" aria-label="어종"></div>
@@ -327,7 +329,7 @@ function drawSea(){
   const line = (k, x) => x ? `<div class="hv"><span>${k}</span><div class="w">파고 <b class="${x.wave?.[1]>=HIGH?'hi':''}">${x.wave ? x.wave.join('~') : '-'}m</b>${x.wind ? ` · 바람 <b class="${x.wind[1]>=14?'hi':''}">${x.wind.join('~')}m/s</b>` : ''}</div><div class="k">${esc(x.sky)}${x.dir ? ` · ${esc(x.dir)}풍` : ''}</div></div>` : '';
   const body = o ? line('오전', o.am) + line('오후', o.pm) + line('종일', o.day) : '<div class="hv"><span></span><div>이 날짜 예보는 아직 안 나왔어요</div></div>';
   const near = WX.warn.some(x => x.where !== 'far'), [, t] = WX.updated.split(' ');
-  box.innerHTML = `<h2>삼천포 앞바다 날씨</h2>${body}<p>${o && !Object.values(o).some(x=>x.wind) ? '바람은 가까운 4~5일만 예보가 나와요. 먼 날짜 파고는 폭이 넓어 바뀔 수 있어요. ' : ''}${!near && wxAge() <= 5 ? '지금 앞바다에 내려진 특보는 없어요. ' : ''}<a href="${KMA}forecast/ocean/short-term.do" target="_blank" rel="noopener">기상청</a> 경남서부남해앞바다 · ${t} 확인</p>`;
+  box.innerHTML = `<h2>삼천포 앞바다 날씨 <small>${dlabel(day).join(' ')}</small></h2><div class="hvs">${body}</div><p>${o && !Object.values(o).some(x=>x.wind) ? '먼 날짜라 바뀔 수 있어요 · ' : !near && wxAge() <= 5 ? '지금 앞바다 특보 없음 · ' : ''}<a href="${KMA}forecast/ocean/short-term.do" target="_blank" rel="noopener">기상청</a> ${t} 확인</p>`;
 }
 // ── 월별 기록 (monthly/) ──
 function drawMonths(){
@@ -351,7 +353,7 @@ function drawWeek(){
   $('week').hidden = false;
   $('week').innerHTML = `<h2>사천·삼천포 날짜별 출조 예약</h2><div class="keys"><span><i class="kp"></i>출조 인원</span><span><i class="ks"></i>손님 있는 배</span>${WX ? `<span><span class="wv">${WAVE}m</span> 최고 파고</span>` : ''}</div>
     <div class="wkg">${w.map(([d,n,s]) => { const [a,b] = dlabel(d); return `<button type="button" data-d="${d}" aria-pressed="${d===day}" aria-label="${a} ${b} 출조 인원 ${n}명, 배 ${s}척">
-      <span class="b p"><em>${n.toLocaleString()}<u>명</u></em><i style="height:${Math.round(n/mp*54)}px"></i></span><span class="b s"><em>${s}<u>척</u></em><i style="height:${Math.round(s/ms*26)}px"></i></span></button>`; }).join('')}</div>`;
+      <span class="b p"><em>${n.toLocaleString()}<u>명</u></em><i style="height:${Math.round(n/mp*84)}px"></i></span><span class="b s"><em>${s}<u>척</u></em><i style="height:${Math.round(s/ms*42)}px"></i></span></button>`; }).join('')}</div>`;
   $('week').querySelector('.wkg').scrollLeft = $('days').scrollLeft;
 }
 function draw(){
