@@ -1,5 +1,5 @@
 // 기상청 날씨누리에서 삼천포 앞바다(경남서부남해앞바다) 예보와 해상 특보를 받아 docs/weather.json 으로 저장합니다.
-// 한 번에 세 장만 받고, 한 시간에 한 번 돌립니다. 직접 돌려보려면: node weather.mjs
+// 한 번에 세 장만 받고, 10분마다 돌립니다. 특보·예보가 그대로면 50분에 한 번만 저장합니다. 직접 돌려보려면: node weather.mjs
 import https from "node:https";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -77,7 +77,7 @@ export function parseWarn(html) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [short, mid, warn] = await Promise.all([get(`wnuri-sfct/today/short-term.do?${Q}`), get(`wnuri-sfct/today/mid-term.do?${Q}`), get("wnuri-fct2021/weather/warning.do")]);
   if (!short.includes(ZONE) || !/특보/.test(warn)) throw new Error("기상청 화면 형식이 바뀐 것 같음");
-  const old = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")).days || {} : {};
+  const prev = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {}, old = prev.days || {};
   const a = parseShort(short), b = parseMid(mid), days = {};
   if (!Object.keys(a).length) throw new Error("예보를 못 읽음");
   for (const d of new Set([...Object.keys(old), ...Object.keys(b), ...Object.keys(a)])) {
@@ -87,6 +87,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   const s = kst.toISOString();
   const out = { updated: `${s.slice(0, 10)} ${s.slice(11, 16)}`, zone: ZONE, warn: parseWarn(warn), days: Object.fromEntries(Object.entries(days).sort()) };
-  writeFileSync(OUT, JSON.stringify(out), "utf8");
+  const same = JSON.stringify([prev.warn, prev.days]) === JSON.stringify([out.warn, out.days]);
+  const age = prev.updated ? (Date.now() - Date.parse(prev.updated.replace(" ", "T") + ":00+09:00")) / 60e3 : Infinity;
+  if (same && age < 50) console.log("바뀐 것 없음, 저장 안 함");
+  else writeFileSync(OUT, JSON.stringify(out), "utf8");
   console.log(`예보 ${Object.keys(days).length}일, 특보 ${out.warn.length}건`, JSON.stringify(out.warn));
 }

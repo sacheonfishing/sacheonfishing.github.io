@@ -4,7 +4,7 @@
 어종별로 배 이름, 항구, 정원, 출항 시간, 남은 자리를 보여주는 페이지입니다.
 
 - `scrape.mjs` : 선상24 목록 JSON(`api.sunsang24.com/ship/list`)에서 오늘부터 다음 주 일요일까지(8~14일치) 받아 `docs/data.json`에 저장 (Node.js만 있으면 됨, 추가 설치 없음)
-- `weather.mjs` : 한 시간마다 기상청에서 삼천포 앞바다(경남서부남해앞바다) 바람·파고 예보와 특보를 받아 `docs/weather.json`에 저장. `.github/workflows/weather.yml`이 실행
+- `weather.mjs` : 10분마다 기상청에서 삼천포 앞바다(경남서부남해앞바다) 바람·파고 예보와 특보를 받아 `docs/weather.json`에 저장. `.github/workflows/weather.yml`이 실행
 - `monthly.mjs` : 쌓인 출조 기록을 달마다 `docs/monthly/`에 엑셀용 CSV로 남김 (날짜별, 배별, 전국)
 - `national.mjs` : 하루 한 번 새벽에 전국 지역별·어종별 출조 인원 합계만 받아 `docs/stats.json`에 쌓음 (20초에 한 번씩, 막히면 그날은 건너뜀). `.github/workflows/national.yml`이 실행
 - `reports.mjs` : 배별 선상24 조황 글에서 최근 마릿수를 뽑아 `docs/reports.json`에 저장 (한 번에 12척씩, 요청마다 4초 쉼)
