@@ -166,6 +166,21 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 .wk b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .grow{color:var(--mute);font-size:13px}
 
+/* 맨 위 일주일 막대그래프 */
+.week{padding:20px 20px 14px}
+.week h2{margin:0;font-size:17px;font-weight:700}
+.week .keys{margin:6px 0 8px}
+.wkg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.wkg button{display:block;min-width:0;padding:6px 2px;border:0;border-radius:12px;background:none;font:inherit;color:var(--sub);cursor:pointer}
+.wkg button[aria-pressed=true]{background:var(--fill);color:var(--ink)}
+.wkg .b{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.wkg .p{height:112px}.wkg .s{height:66px;margin-top:6px}
+.wkg .b em{font-style:normal;font-size:12px;font-weight:700;line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wkg .b i{display:block;width:70%;max-width:34px;min-height:2px;border-radius:4px 4px 0 0}
+.wkg .p i,.keys .kp{background:var(--blue)}.wkg .s i,.keys .ks{background:#00a661}
+.wkg .d{display:block;margin-top:6px;font-size:13px;font-weight:600;line-height:1.3}
+.wkg .d small{display:block;font-size:11px;font-weight:500}
+
 /* BottomCTA */
 .cta{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
 .cta a{display:flex;align-items:center;justify-content:center;max-width:560px;margin:0 auto;min-height:56px;border-radius:16px;background:var(--blue);color:#fff;font-size:17px;font-weight:600;text-decoration:none}
@@ -184,6 +199,8 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
     </div>
     <p id="stamp">불러오는 중이에요</p>
   </header>
+
+  <section class="week" id="week" hidden></section>
 
   <nav class="tabs" id="days" role="tablist" aria-label="날짜"></nav>
 
@@ -243,6 +260,16 @@ const dlabel = d => { const x = new Date(d+'T12:00:00'); return [d===t0?'오늘'
 const ppl = r => live(r) ? Math.max(0, r.cap - (r.left||0)) : 0;
 const won = n => n ? (n%10000===0 ? `${n/10000}만원` : n.toLocaleString()+'원') : '';
 
+// 맨 위 일주일 막대그래프: 출조 인원 + 손님 있는 배 (누르면 그 날짜로)
+function drawWeek(){
+  const w = dates.slice(0,7).map(d => [d, DATA[d].reduce((a,r)=>a+ppl(r),0), DATA[d].filter(r => ppl(r)>0).length]);
+  const mp = Math.max(1, ...w.map(x=>x[1])), ms = Math.max(1, ...w.map(x=>x[2]));
+  $('week').hidden = false;
+  $('week').innerHTML = `<h2>일주일 출조 예약</h2><div class="keys"><span><i class="kp"></i>출조 인원(명)</span><span><i class="ks"></i>예약 손님 있는 배(척)</span></div>
+    <div class="wkg">${w.map(([d,n,s]) => { const [a,b] = dlabel(d); return `<button type="button" data-d="${d}" aria-pressed="${d===day}" aria-label="${a} ${b} 출조 인원 ${n}명, 배 ${s}척">
+      <span class="b p"><em>${n.toLocaleString()}</em><i style="height:${Math.round(n/mp*92)}px"></i></span><span class="b s"><em>${s}</em><i style="height:${Math.round(s/ms*46)}px"></i></span>
+      <span class="d">${a.replace('요일','')}<small>${b}</small></span></button>`; }).join('')}</div>`;
+}
 function draw(){
   $('days').innerHTML = dates.map(d => { const [a,b] = dlabel(d); return `<button role="tab" data-d="${d}" aria-selected="${d===day}">${a}<small>${b}</small></button>`; }).join('');
   const rows = DATA[day];
@@ -400,6 +427,7 @@ function drawHist(){
   box.innerHTML = out;
 }
 function show(){
+  drawWeek();
   for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v===view);
   $('vList').hidden = view!=='list'; $('vStats').hidden = view!=='stats';
   if (view==='stats') { $('days').innerHTML = dates.map(d => { const [a,b] = dlabel(d); return `<button role="tab" data-d="${d}" aria-selected="${d===day}">${a}<small>${b}</small></button>`; }).join(''); drawStats(); }
@@ -434,6 +462,7 @@ const rObs = new ResizeObserver(syncRails); rObs.observe(document.body);
 new MutationObserver(syncRails).observe(document.querySelector('.page'), {childList:true, subtree:true});
 
 $('days').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; day = b.dataset.d; try{sessionStorage.setItem('sc-day',day)}catch(x){} show(); b.scrollIntoView({inline:'nearest',block:'nearest'}); });
+$('week').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; $('days').querySelector(`[data-d="${b.dataset.d}"]`)?.click(); $('week').querySelector(`[data-d="${b.dataset.d}"]`)?.focus({preventScroll:true}); });
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; sp = b.dataset.s; draw(); });
 $('q').addEventListener('input', draw);
 $('views').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; view = b.dataset.v; try{sessionStorage.setItem('sc-view',view)}catch(x){} show(); });
