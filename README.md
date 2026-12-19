@@ -4,7 +4,7 @@
 어종별로 배 이름, 항구, 정원, 출항 시간, 남은 자리를 보여주는 페이지입니다.
 
 - `scrape.mjs` : 선상24 목록 JSON(`api.sunsang24.com/ship/list`)에서 오늘부터 다음 주 일요일까지(8~14일치) 받아 `docs/data.json`에 저장 (Node.js만 있으면 됨, 추가 설치 없음)
-- `national.mjs` : 전국 지역별 어종 통계 (시험용. 요청이 많아 선상24가 막아서 자동 실행에서는 빠져 있음)
+- `national.mjs` : 하루 한 번 새벽에 전국 지역별·어종별 출조 인원 합계만 받아 `docs/stats.json`에 쌓음 (20초에 한 번씩, 막히면 그날은 건너뜀). `.github/workflows/national.yml`이 실행
 - `reports.mjs` : 배별 선상24 조황 글에서 최근 마릿수를 뽑아 `docs/reports.json`에 저장 (한 번에 12척씩, 요청마다 4초 쉼)
 - `docs/index.html` : 손님이 보는 현황판 페이지
 - `.github/workflows/update.yml` : 3시간마다 `scrape.mjs`를 자동 실행하는 설정

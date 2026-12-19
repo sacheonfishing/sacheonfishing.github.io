@@ -1,12 +1,13 @@
-// 전국 출조를 받아 지역(도)별·어종별 출조 인원을 세어 docs/stats.json 으로 저장합니다.
-// 요청이 많아서(하루치 약 50여 장) 하루 한 번(한국시간 새벽 5시 실행)만 돌립니다.
-// 직접 돌려보려면: node national.mjs
+// 전국 출조를 하루 한 번 받아 지역(도)별·어종별 출조 인원 합계만 docs/stats.json 에 날짜별로 쌓습니다.
+// 오늘 하루치만(약 55장), 한 장에 20초 쉬어서 20분쯤 걸립니다. 막히면 바로 멈추고 그날은 건너뜁니다.
+// 사천 현황판(scrape.mjs)과는 따로 돌아서 이게 실패해도 현황판에는 영향이 없습니다.
 import https from "node:https";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DAYS = 7;
+const GAP = 20000;      // 요청 사이 쉬는 시간
+const KEEP_DAYS = 180;  // 기록 보관 기간
 const API = "https://api.sunsang24.com/ship/list";
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "docs", "stats.json");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -21,7 +22,7 @@ function getJSON(url) {
       res.setEncoding("utf8");
       res.on("data", c => (body += c));
       res.on("end", () => {
-        if (res.statusCode !== 200) return fail(new Error(`HTTP ${res.statusCode}`));
+        if (res.statusCode !== 200) return fail(Object.assign(new Error(`HTTP ${res.statusCode}`), { blocked: res.statusCode >= 400 && res.statusCode < 500 }));
         try { ok(JSON.parse(body)); } catch { fail(new Error("JSON 아님")); }
       });
     });
@@ -34,7 +35,7 @@ async function getPage(ds, page) {
   const q = new URLSearchParams({ type: "general", page, sdate: `${ds},${ds}` });
   for (let i = 1; ; i++) {
     try { return await getJSON(`${API}?${q}`); }
-    catch (e) { if (i >= 3) throw e; await sleep(3000 * i); }
+    catch (e) { if (e.blocked || i >= 2) throw e; await sleep(60000); }   // 막힌 거면 다시 두드리지 않음
   }
 }
 
@@ -56,8 +57,9 @@ async function day(ds) {
     got += list.length;
     for (const x of list) if (x.schedule_no) seen.set(x.schedule_no, x);
     if (got >= total) break;
-    await sleep(1500);
+    await sleep(GAP);
   }
+  if (!total || got < total * 0.95) throw new Error(`다 못 받음 (${got}/${total})`);
   // 지역(도)별 → 어종별 인원. 여러 어종을 잡는 배는 첫 번째 어종으로 셈
   const out = { 전국: {} };
   for (const x of seen.values()) {
@@ -76,19 +78,18 @@ async function day(ds) {
 const n = new Date(Date.now() + 9 * 3600e3);
 const p = v => String(v).padStart(2, "0");
 const ymd = d => `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`;
-const days = {};
-for (let i = 0; i < DAYS; i++) {
-  const ds = ymd(new Date(n.getTime() + i * 86400e3));
-  try {
-    days[ds] = await day(ds);
-    const tot = Object.values(days[ds].전국).reduce((a, b) => a + b, 0);
-    console.log(`  ${ds}: 전국 ${tot}명, 지역 ${Object.keys(days[ds]).length - 1}곳`);
-  } catch (e) {
-    console.log(`  ${ds} 실패: ${e.message}`);
-  }
-  await sleep(3000);
+const today = ymd(n);
+const stats = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
+stats.days ??= {};
+try {
+  stats.days[today] = await day(today);
+} catch (e) {
+  console.log(`${today} 실패, 오늘은 건너뜀: ${e.message}`);
+  process.exit(1);
 }
-if (!Object.keys(days).length) { console.log("자료가 없어 저장하지 않습니다."); process.exit(1); }
-mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(OUT, JSON.stringify({ updated: `${ymd(n)} ${p(n.getUTCHours())}:${p(n.getUTCMinutes())}`, days }), "utf8");
-console.log("저장 완료");
+const keep = ymd(new Date(n.getTime() - KEEP_DAYS * 86400e3));
+for (const k of Object.keys(stats.days)) if (k < keep) delete stats.days[k];
+stats.updated = `${today} ${p(n.getUTCHours())}:${p(n.getUTCMinutes())}`;
+writeFileSync(OUT, JSON.stringify(stats), "utf8");
+const d = stats.days[today];
+console.log(`${today}: 전국 ${Object.values(d.전국).reduce((a, b) => a + b, 0)}명, 지역 ${Object.keys(d).length - 1}곳, 기록 ${Object.keys(stats.days).length}일`);
