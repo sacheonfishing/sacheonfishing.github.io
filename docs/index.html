@@ -49,16 +49,16 @@ button,input{font:inherit;color:inherit}
 .arr span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:18px;font-weight:700;line-height:1}
 .tabs{background:var(--card);display:flex;scroll-behavior:smooth;overflow-x:auto;scrollbar-width:none;padding:0 12px;border-bottom:1px solid var(--line)}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:1 0 58px;min-width:0;white-space:nowrap;background:none;border:0;padding:8px 0 12px;min-height:48px;font-size:16px;font-weight:600;color:var(--mute);cursor:pointer;position:relative}
+.tabs button{flex:1 0 58px;min-width:0;white-space:nowrap;background:none;border:0;padding:6px 0 9px;min-height:48px;font-size:16px;font-weight:600;color:var(--mute);cursor:pointer;position:relative}
 .tabs button[aria-selected=true]{color:var(--ink)}
 .tabs button[aria-selected=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--ink);border-radius:2px}
 .tabs small{display:block;font-size:12px;font-weight:500;margin-top:-2px}
 
 /* 요약 */
-.sum{background:var(--card);padding:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.sum div{background:var(--fill);border-radius:16px;padding:14px 14px 12px}
+.sum{background:var(--card);padding:12px 20px;display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
+.sum div{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
 .sum span{display:block;font-size:13px;color:var(--sub)}
-.sum b{display:block;font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.sum b{display:block;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .sum .hl b{color:var(--blue)}
 
 /* 필터 */
@@ -183,20 +183,20 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 .warns a b{display:block;font-size:17px;font-weight:700;color:#b25e00}
 .warns a.on{background:var(--red-soft)}.warns a.on b{color:var(--red-ink)}
 .warns a.far{padding:10px 16px;background:var(--fill)}.warns a.far b{font-size:15px;color:var(--ink)}
-.sea{background:var(--card);margin-top:12px;padding:20px}
+.sea{background:var(--card);margin-top:12px;padding:14px 20px}
 .sea[hidden]{display:none}
-.sea h2{margin:0 0 8px;font-size:17px;font-weight:700}
-.sea .hv{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 8px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.sea h2{margin:0 0 4px;font-size:17px;font-weight:700}
+.sea .hv{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;padding:4px 0;font-size:15px}
 .sea .hv>span{color:var(--mute);font-size:14px}
-.sea .hv .w{font-size:16px;font-variant-numeric:tabular-nums}
-.sea .hv .k{grid-column:2;font-size:14px;color:var(--sub)}
+.sea .hv .w{font-size:15px;font-variant-numeric:tabular-nums}
+.sea .hv .k{margin-left:auto;font-size:13px;color:var(--sub)}
 .sea .hv .w b{font-weight:700}.sea .hv .w b.hi{color:var(--red-ink)}
-.sea p{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.sea p{margin:4px 0 0;font-size:13px;color:var(--mute)}
 .sea p a{color:var(--blue-ink)}
 .wv{display:inline-flex;align-items:center;gap:2px;height:20px;padding:0 5px;border-radius:10px;background:var(--blue-soft);color:var(--blue-ink);font-size:11px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
 .wv svg{width:11px;height:11px}
 .wv.hi{background:var(--red-soft);color:var(--red-ink)}
-.tabs .wv{margin-top:5px}
+.tabs .wv{margin-top:3px}
 .wkg .b.p em{color:var(--blue-ink)}.wkg .b.s em{color:var(--green-ink)}
 .wkg .b em u{text-decoration:none;font-size:10px;font-weight:600}
 /* 월별 기록 */
@@ -207,16 +207,16 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 .dl a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--blue-soft);color:var(--blue-ink);font-size:15px;font-weight:600;text-decoration:none}
 
 /* 맨 위 일주일 막대그래프 */
-.week{padding:20px 0 0}
+.week{padding:16px 0 0}
 .week h2{margin:0 20px;font-size:17px;font-weight:700}
-.week .keys{margin:6px 20px 8px}
+.week .keys{margin:4px 20px 4px}
 /* 칸 너비와 좌우 여백을 아래 날짜 탭(.tabs)과 똑같이 맞춤 */
 .wkg{display:flex;padding:0 12px;overflow-x:auto;scrollbar-width:none}
 .wkg::-webkit-scrollbar{display:none}
-.wkg button{flex:1 0 58px;min-width:0;padding:6px 0 8px;border:0;border-radius:12px;background:none;font:inherit;color:var(--sub);cursor:pointer}
+.wkg button{flex:1 0 58px;min-width:0;padding:4px 0 6px;border:0;border-radius:12px;background:none;font:inherit;color:var(--sub);cursor:pointer}
 .wkg button[aria-pressed=true]{background:var(--fill);color:var(--ink)}
 .wkg .b{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
-.wkg .p{height:112px}.wkg .s{height:66px;margin-top:6px}
+.wkg .p{height:72px}.wkg .s{height:44px;margin-top:2px}
 .wkg .b em{font-style:normal;font-size:12px;font-weight:700;line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wkg .b i{display:block;width:70%;max-width:34px;min-height:2px;border-radius:4px 4px 0 0}
 .wkg .p i,.keys .kp{background:var(--blue)}.wkg .s i,.keys .ks{background:#00a661}
@@ -324,7 +324,7 @@ function drawWarn(){
 function drawSea(){
   const box = $('sea'), o = WX?.days?.[day];
   box.hidden = !WX; if (!WX) return;
-  const line = (k, x) => x ? `<div class="hv"><span>${k}</span><div class="w">파고 <b class="${x.wave?.[1]>=HIGH?'hi':''}">${x.wave ? x.wave.join('~') : '-'}m</b>${x.wind ? ` · 바람 <b class="${x.wind[1]>=14?'hi':''}">${x.wind.join('~')}m/s</b>` : ''}</div><div class="k">${esc(x.sky)}${x.dir ? ` · ${esc(x.dir)} 바람` : ''}</div></div>` : '';
+  const line = (k, x) => x ? `<div class="hv"><span>${k}</span><div class="w">파고 <b class="${x.wave?.[1]>=HIGH?'hi':''}">${x.wave ? x.wave.join('~') : '-'}m</b>${x.wind ? ` · 바람 <b class="${x.wind[1]>=14?'hi':''}">${x.wind.join('~')}m/s</b>` : ''}</div><div class="k">${esc(x.sky)}${x.dir ? ` · ${esc(x.dir)}풍` : ''}</div></div>` : '';
   const body = o ? line('오전', o.am) + line('오후', o.pm) + line('종일', o.day) : '<div class="hv"><span></span><div>이 날짜 예보는 아직 안 나왔어요</div></div>';
   const near = WX.warn.some(x => x.where !== 'far'), [, t] = WX.updated.split(' ');
   box.innerHTML = `<h2>삼천포 앞바다 날씨</h2>${body}<p>${o && !Object.values(o).some(x=>x.wind) ? '바람은 가까운 4~5일만 예보가 나와요. 먼 날짜 파고는 폭이 넓어 바뀔 수 있어요. ' : ''}${!near && wxAge() <= 5 ? '지금 앞바다에 내려진 특보는 없어요. ' : ''}<a href="${KMA}forecast/ocean/short-term.do" target="_blank" rel="noopener">기상청</a> 경남서부남해앞바다 · ${t} 확인</p>`;
@@ -351,7 +351,7 @@ function drawWeek(){
   $('week').hidden = false;
   $('week').innerHTML = `<h2>사천·삼천포 날짜별 출조 예약</h2><div class="keys"><span><i class="kp"></i>출조 인원</span><span><i class="ks"></i>손님 있는 배</span>${WX ? `<span><span class="wv">${WAVE}m</span> 최고 파고</span>` : ''}</div>
     <div class="wkg">${w.map(([d,n,s]) => { const [a,b] = dlabel(d); return `<button type="button" data-d="${d}" aria-pressed="${d===day}" aria-label="${a} ${b} 출조 인원 ${n}명, 배 ${s}척">
-      <span class="b p"><em>${n.toLocaleString()}<u>명</u></em><i style="height:${Math.round(n/mp*92)}px"></i></span><span class="b s"><em>${s}<u>척</u></em><i style="height:${Math.round(s/ms*46)}px"></i></span></button>`; }).join('')}</div>`;
+      <span class="b p"><em>${n.toLocaleString()}<u>명</u></em><i style="height:${Math.round(n/mp*54)}px"></i></span><span class="b s"><em>${s}<u>척</u></em><i style="height:${Math.round(s/ms*26)}px"></i></span></button>`; }).join('')}</div>`;
   $('week').querySelector('.wkg').scrollLeft = $('days').scrollLeft;
 }
 function draw(){
