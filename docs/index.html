@@ -193,8 +193,12 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 .sea .hv .w b{font-weight:700}.sea .hv .w b.hi{color:var(--red-ink)}
 .sea p{margin:8px 0 0;font-size:13px;color:var(--mute)}
 .sea p a{color:var(--blue-ink)}
-.wkg .wv{display:block;margin-top:8px;font-size:12px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
-.wkg .wv.hi{color:var(--red-ink)}
+.wv{display:inline-flex;align-items:center;gap:2px;height:20px;padding:0 5px;border-radius:10px;background:var(--blue-soft);color:var(--blue-ink);font-size:11px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.wv svg{width:11px;height:11px}
+.wv.hi{background:var(--red-soft);color:var(--red-ink)}
+.tabs .wv{margin-top:5px}
+.wkg .b.p em{color:var(--blue-ink)}.wkg .b.s em{color:var(--green-ink)}
+.wkg .b em u{text-decoration:none;font-size:10px;font-weight:600}
 /* 월별 기록 */
 .mon{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px}
 .mon button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--fill);color:var(--sub);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
@@ -336,17 +340,22 @@ function drawMonths(){
     <div class="dl">${files.map(([s,l]) => `<a href="monthly/${m}${s}.csv" download="사천출조_${m}${nat?'_전국':s?'_배별':''}.csv">${+m.slice(5)}월 ${l} 엑셀 파일 받기</a>`).join('')}</div></div>`;
 }
 // 맨 위 일주일 막대그래프: 출조 인원 + 손님 있는 배 (누르면 그 날짜로)
+const WAVE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M2 9c3.3-4 6.7-4 10 0s6.7 4 10 0M2 17c3.3-4 6.7-4 10 0s6.7 4 10 0"/></svg>';
+function drawDays(){
+  $('days').innerHTML = dates.map(d => { const [a,b] = dlabel(d), v = waveMax(d);
+    return `<button role="tab" data-d="${d}" aria-selected="${d===day}">${a}<small>${b}</small>${v==null ? '' : `<span class="wv${v>=HIGH?' hi':''}" aria-label="최고 파고 ${v}미터">${WAVE}${v}m</span>`}</button>`; }).join('');
+}
 function drawWeek(){
   const w = dates.map(d => [d, DATA[d].reduce((a,r)=>a+ppl(r),0), DATA[d].filter(r => ppl(r)>0).length]);
   const mp = Math.max(1, ...w.map(x=>x[1])), ms = Math.max(1, ...w.map(x=>x[2]));
   $('week').hidden = false;
-  $('week').innerHTML = `<h2>사천·삼천포 날짜별 출조 예약</h2><div class="keys"><span><i class="kp"></i>출조 인원(명)</span><span><i class="ks"></i>예약 손님 있는 배(척)</span>${WX ? '<span>맨 아래 숫자는 최고 파고</span>' : ''}</div>
+  $('week').innerHTML = `<h2>사천·삼천포 날짜별 출조 예약</h2><div class="keys"><span><i class="kp"></i>출조 인원</span><span><i class="ks"></i>손님 있는 배</span>${WX ? `<span><span class="wv">${WAVE}m</span> 최고 파고</span>` : ''}</div>
     <div class="wkg">${w.map(([d,n,s]) => { const [a,b] = dlabel(d); return `<button type="button" data-d="${d}" aria-pressed="${d===day}" aria-label="${a} ${b} 출조 인원 ${n}명, 배 ${s}척">
-      <span class="b p"><em>${n.toLocaleString()}</em><i style="height:${Math.round(n/mp*92)}px"></i></span><span class="b s"><em>${s}</em><i style="height:${Math.round(s/ms*46)}px"></i></span>${WX ? (v => `<span class="wv${v>=HIGH?' hi':''}">${v==null?'-':v+'m'}</span>`)(waveMax(d)) : ''}</button>`; }).join('')}</div>`;
+      <span class="b p"><em>${n.toLocaleString()}<u>명</u></em><i style="height:${Math.round(n/mp*92)}px"></i></span><span class="b s"><em>${s}<u>척</u></em><i style="height:${Math.round(s/ms*46)}px"></i></span></button>`; }).join('')}</div>`;
   $('week').querySelector('.wkg').scrollLeft = $('days').scrollLeft;
 }
 function draw(){
-  $('days').innerHTML = dates.map(d => { const [a,b] = dlabel(d); return `<button role="tab" data-d="${d}" aria-selected="${d===day}">${a}<small>${b}</small></button>`; }).join('');
+  drawDays();
   const rows = DATA[day];
   const sps = [...new Set(rows.flatMap(r => r.sp))].sort((a,b) => (ORDER.indexOf(a)+1||99) - (ORDER.indexOf(b)+1||99) || a.localeCompare(b,'ko'));
   if (sp !== '전체' && !sps.includes(sp)) sp = '전체';
@@ -544,7 +553,7 @@ function show(){
   drawSea();
   for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v===view);
   $('vList').hidden = view!=='list'; $('vStats').hidden = view!=='stats';
-  if (view==='stats') { $('days').innerHTML = dates.map(d => { const [a,b] = dlabel(d); return `<button role="tab" data-d="${d}" aria-selected="${d===day}">${a}<small>${b}</small></button>`; }).join(''); drawStats(); }
+  if (view==='stats') { drawDays(); drawStats(); }
   else draw();
 }
 function row(r){
@@ -599,7 +608,7 @@ $('months').addEventListener('click', async e => { const b = e.target.closest('b
 const monthRec = m => fetch(`monthly/${m}.json?t=` + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
 $('seas').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; region = lastSea = b.dataset.k; drawStats(); $('seas').querySelector('[aria-pressed=true]').focus({preventScroll:true}); });
 fetch('reports.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { REP = j?.ships || {}; if (view==='list' && dates.length) draw(); }).catch(() => {});
-fetch('weather.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { WX = j; if (dates.length) { drawWarn(); drawWeek(); drawSea(); } }).catch(() => {});
+fetch('weather.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { WX = j; if (dates.length) { drawWarn(); drawDays(); drawWeek(); drawSea(); } }).catch(() => {});
 fetch('monthly/index.json?t=' + Date.now()).then(r => r.ok ? r.json() : []).then(j => { MONTHS = j; if (view==='stats' && dates.length) drawStats(); }).catch(() => {});
 fetch('history.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { HIST = j; if (view==='stats' && dates.length) drawStats(); }).catch(() => {});
 fetch('stats.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => { STATS = j; if (view==='stats' && dates.length) drawStats(); }).catch(() => {});
