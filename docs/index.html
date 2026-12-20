@@ -100,6 +100,9 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 .dim{opacity:.55}
 .go{flex:none;display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:0 12px;border-radius:10px;background:var(--blue-soft);color:var(--blue-ink);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
 .go:active{filter:brightness(.95)}
+.go.full{flex-direction:column;gap:3px;padding:0;background:none;min-width:70px}
+.go.full b{display:block;width:100%;padding:6px 0;border-radius:10px;background:var(--ink);color:var(--card);font-size:15px;text-align:center}
+.go.full span{font-size:12px;font-weight:600;color:var(--sub)}
 .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .t-full{background:var(--fill);color:var(--mute)}.t-off{background:var(--red-soft);color:var(--red-ink)}.t-open{background:var(--blue-soft);color:var(--blue-ink)}
 .txt .n{display:inline;color:var(--ink);font-weight:600}
@@ -301,7 +304,7 @@ const PAL = ['#1b64da','#3182f6','#64a8ff','#90c2ff','#c9e2ff','#d1d6db'];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const live = r => r.st !== '취소' && r.st !== '점검';
+const live = r => r.left > 0 || r.st === '마감';   // 취소·점검·기상악화는 안 나가는 배
 const pad = n => String(n).padStart(2,'0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const t0 = ymd(new Date()), t1 = ymd(new Date(Date.now()+864e5));
@@ -562,14 +565,15 @@ function show(){
   else draw();
 }
 function row(r){
-  const tag = r.st==='마감' ? '<span class="tag t-full">마감</span>' : r.st==='취소' ? '<span class="tag t-off">출항취소</span>' : r.st==='점검' ? '<span class="tag t-off">점검일</span>' : r.left>0 ? '<span class="tag t-open">예약중</span>' : '';
+  const full = r.st==='마감';
+  const tag = full ? '' : r.st==='취소' ? '<span class="tag t-off">출항취소</span>' : r.st==='점검' ? '<span class="tag t-off">점검일</span>' : r.left>0 ? '<span class="tag t-open">예약중</span>' : `<span class="tag t-off">${esc(r.st)}</span>`;
   const extra = r.sp.length>1 ? ' · ' + esc(r.sp.join('·')) : '';
   const meta = [live(r) ? `<span class="n">출조 ${ppl(r)}/${r.cap}명</span>` : `${r.cap}인승`, r.how && esc(r.how), won(r.price)].filter(Boolean).join(' · ');
   const rp = REP[r.ship]?.last, md = s => s.slice(5).replace('-', '/');
   const ct = rp ? `<span class="catch" title="선상24 조황 글에서 뽑은 추정치">${md(rp.date)} 조황 ${rp.fish ? esc(rp.fish) + ' ' : ''}${esc(rp.catch)}</span>` : '';
   const url = 'https://www.sunsang24.com/ship/list/?' + new URLSearchParams(r.ship ? {ship_no: r.ship, sdate: day} : {});
   return `<div class="row${live(r)?'':' dim'}"><div class="ico${r.left>0?' on':''}">${esc(r.dep)}</div>
-    <div class="txt"><b>${esc(r.name)}${tag}</b><span>${esc(r.port)} · ${esc(r.dep)}~${esc(r.arr)}${extra}</span><span class="p">${meta}</span>${ct}</div><a class="go" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(r.name)} 선상24 페이지">배 보기 ›</a></div>`;
+    <div class="txt"><b>${esc(r.name)}${tag}</b><span>${esc(r.port)} · ${esc(r.dep)}~${esc(r.arr)}${extra}</span><span class="p">${meta}</span>${ct}</div><a class="go${full?' full':''}" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(r.name)}${full?' 마감,':''} 선상24 페이지">${full?'<b>마감</b>':''}<span>배 보기 ›</span></a></div>`;
 }
 
 // 옆으로 넘기는 줄에 좌우 화살표 (폰은 손가락으로 밀어도 됨)

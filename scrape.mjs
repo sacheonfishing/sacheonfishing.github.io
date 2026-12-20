@@ -125,13 +125,14 @@ console.log("저장 완료");
 const HIST = join(HERE, "docs", "history.json");
 const hist = existsSync(HIST) ? JSON.parse(readFileSync(HIST, "utf8")) : {};
 hist.days ??= {}; hist.tide ??= {};
-const live = r => r.st !== "취소" && r.st !== "점검";
+// 나가는 배: 자리가 남았거나(숫자) 마감된 배. 취소·점검·기상악화 등은 뺌
+const live = r => typeof r.st === "number" || r.st === "마감";
 const ppl = r => live(r) ? Math.max(0, r.cap - (typeof r.st === "number" ? r.st : 0)) : 0;
 for (const [ds, rows] of Object.entries(days)) {
   const fish = {}, boats = {};
   let p = 0, ships = 0, cancel = 0;
   for (const r of rows) {
-    if (r.st === "취소") cancel++;
+    if (r.st === "취소" || r.st === "기상악화") cancel++;
     const n = ppl(r);
     if (!live(r)) continue;
     ships++; p += n;
