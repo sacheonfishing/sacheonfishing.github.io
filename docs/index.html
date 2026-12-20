@@ -181,8 +181,9 @@ section{background:var(--card);margin-top:12px;padding-bottom:8px}
 .warns[hidden]{display:none}
 .warns a{display:block;padding:14px 16px;border-radius:16px;text-decoration:none;font-size:14px;color:var(--sub);background:#fff4e0}
 .warns a b{display:block;font-size:17px;font-weight:700;color:#b25e00}
-.warns a.on{background:var(--red-soft)}.warns a.on b{color:var(--red-ink)}
-.warns a.far{padding:10px 16px;background:var(--fill)}.warns a.far b{font-size:15px;color:var(--ink)}
+.warns a.on{padding:18px 16px;background:var(--red-soft)}.warns a.on b{font-size:21px;line-height:1.35;color:var(--red-ink)}
+.warns a.far{padding:9px 14px;border-radius:12px;font-size:13px;background:var(--fill)}.warns a.far b{font-size:14px;font-weight:600;color:var(--sub)}
+.warns .no{display:block;font-weight:600;color:var(--ink)}
 .sea{background:var(--card);padding:0 20px 14px}
 .sea[hidden]{display:none}
 .sea h2{margin:0 0 4px;font-size:17px;font-weight:700}
@@ -316,10 +317,12 @@ const HIGH = 3;   // 파고 3m 부터 빨갛게 (풍랑주의보가 유의파고
 function drawWarn(){
   const box = $('warns'), w = WX?.warn || [];
   const when = s => s.replace(/^\d{4}-(\d\d)-(\d\d) ?/, (_,m,d) => `${+m}/${+d} `);
-  const sort = x => (x.where==='far'?10:0) + (x.level==='경보'?0:x.level==='주의보'?1:2);
+  const near = w.some(x => x.where==='near');
+  const sort = x => (x.where==='far'?20:x.where==='land'?10:0) + (x.level==='경보'?0:x.level==='주의보'?1:2);
   let out = [...w].sort((a,b) => sort(a)-sort(b)).map(x => { const pre = x.level==='예비특보';
-    const where = x.where==='near' ? '삼천포 앞바다' : x.where==='land' ? '사천 육상' : '삼천포 바깥 먼바다';
-    return `<a class="${x.where==='far'?'far':pre?'':'on'}" href="${KMA}special-report/overall.do" target="_blank" rel="noopener"><b>${where} ${esc(x.kind)} ${esc(x.level)}</b>${esc(when(x.from))}${pre?' 발효 예상':' 발효'}${x.to?' · 해제 예상 '+esc(x.to):''}</a>`; }).join('');
+    const where = x.where==='near' ? '삼천포 앞바다' : x.name;
+    const tail = x.where==='near' ? `<br>${esc(x.name)}` : x.where==='far' && !near ? `<span class="no">삼천포 앞바다(${esc(WX.zone)})는 해당 없음</span>` : '';
+    return `<a class="${x.where==='far'?'far':x.where==='near'&&!pre?'on':''}" href="${KMA}special-report/overall.do" target="_blank" rel="noopener"><b>${esc(where)} ${esc(x.kind)}${pre?' ':''}${esc(x.level)}</b>${esc(when(x.from))}${pre?' 발효 예상':' 발효'}${x.to?' · 해제 예상 '+esc(x.to):''}${tail}</a>`; }).join('');
   if (WX && wxAge() > 5) out += `<a class="far" href="${KMA}special-report/overall.do" target="_blank" rel="noopener"><b>특보 확인이 늦어지고 있어요</b>${esc(when(WX.updated))}에 마지막으로 확인했어요. 기상청에서 직접 확인해 주세요</a>`;
   box.hidden = !out; box.innerHTML = out;
 }
@@ -328,7 +331,7 @@ function drawSea(){
   box.hidden = !WX; if (!WX) return;
   const line = (k, x) => x ? `<div class="hv"><span>${k}</span><div class="w">파고 <b class="${x.wave?.[1]>=HIGH?'hi':''}">${x.wave ? x.wave.join('~') : '-'}m</b>${x.wind ? ` · 바람 <b class="${x.wind[1]>=14?'hi':''}">${x.wind.join('~')}m/s</b>` : ''}</div><div class="k">${esc(x.sky)}${x.dir ? ` · ${esc(x.dir)}풍` : ''}</div></div>` : '';
   const body = o ? line('오전', o.am) + line('오후', o.pm) + line('종일', o.day) : '<div class="hv"><span></span><div>이 날짜 예보는 아직 안 나왔어요</div></div>';
-  const near = WX.warn.some(x => x.where !== 'far'), [, t] = WX.updated.split(' ');
+  const near = WX.warn.length > 0, [, t] = WX.updated.split(' ');
   box.innerHTML = `<h2>삼천포 앞바다 날씨 <small>${dlabel(day).join(' ')}</small></h2><div class="hvs">${body}</div><p>${o && !Object.values(o).some(x=>x.wind) ? '먼 날짜라 바뀔 수 있어요 · ' : !near && wxAge() <= 5 ? '지금 앞바다 특보 없음 · ' : ''}<a href="${KMA}forecast/ocean/short-term.do" target="_blank" rel="noopener">기상청</a> ${t} 확인</p>`;
 }
 // ── 월별 기록 (monthly/) ──
